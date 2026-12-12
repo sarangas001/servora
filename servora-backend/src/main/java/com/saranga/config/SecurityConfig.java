@@ -1,5 +1,8 @@
 package com.saranga.config;
 
+import com.saranga.filters.JWTFilter;
+import com.saranga.security.JsonAuthHandlers;
+import com.saranga.server.MyUserDetailsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -27,6 +30,12 @@ import java.util.List;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    @Autowired
+    private MyUserDetailsService userDetailsService;
+
+    @Autowired
+    private JWTFilter jwtFilter;
+
     @Value("${app.cors.allowed-origins:http://localhost:5173}")
     private String allowedOrigins;
 
@@ -40,14 +49,14 @@ public class SecurityConfig {
                                 .permitAll()
 //                                .anyRequest().authenticated()
                 )
-//                .exceptionHandling(
-//                        ex -> ex.
-//                                authenticationEntryPoint(JsonAuthHandlers.unauthorized())
-//                                accessDeniedHandler(JsonAuthHandlers.forbidden())
-//                )
+                .exceptionHandling(
+                        ex -> ex.
+                                authenticationEntryPoint(JsonAuthHandlers.unauthorized())
+                                .accessDeniedHandler(JsonAuthHandlers.forbidden())
+                )
                 .httpBasic(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-//                .addFilterBefore(jwtfilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider())
                 .build();
     }
