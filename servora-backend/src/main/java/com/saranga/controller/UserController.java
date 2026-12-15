@@ -1,6 +1,7 @@
 package com.saranga.controller;
 
 import com.saranga.dto.usersDto.LoginRequestDto;
+import com.saranga.dto.usersDto.ResetPasswordRequestDto;
 import com.saranga.dto.usersDto.UserRegisterRequestDto;
 import com.saranga.dto.usersDto.UserResponseDto;
 import com.saranga.service.IUserService;
@@ -15,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class UserController {
 
-    private IUserService service;
+    private final IUserService service;
 
     public UserController(IUserService service) {
         this.service = service;
@@ -44,10 +45,9 @@ public class UserController {
 
     @PostMapping("/forget-pass")
     @Operation(summary = "Users forget password", description = "Users who forget password changed the password")
-    public ResponseEntity<String> forgetPassword()
+    public ResponseEntity<String> forgetPassword(@RequestBody ResetPasswordRequestDto resetPasswordRequestDto)
     {
-
-        return new ResponseEntity<>("Successful", HttpStatus.OK);
+        return new ResponseEntity<>(service.forgetPassword(resetPasswordRequestDto), HttpStatus.OK);
     }
 
     @PostMapping("/reset-pass")
