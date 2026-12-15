@@ -52,8 +52,8 @@ public class UserController {
 
     @PostMapping("/reset-pass")
     @Operation(summary = "Users reset password", description = "Users reset the password")
-    public ResponseEntity<String> resetPassword()
+    public ResponseEntity<String> resetPassword(@RequestBody ResetPasswordRequestDto resetPasswordRequestDto)
     {
-        return new ResponseEntity<>("Successful", HttpStatus.OK);
+        return new ResponseEntity<>(service.resetPassword(resetPasswordRequestDto), HttpStatus.OK);
     }
 }

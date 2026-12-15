@@ -65,4 +65,16 @@ public class UserService implements IUserService{
         repo.save(user);
         return "Successfully Changed password";
     }
+    @Override
+    public String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto) {
+
+        String newHashedPassword = encoder.encode(resetPasswordRequestDto.newPassword());
+
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        User user = principal.getUser();
+        user.setPassword(newHashedPassword);
+        repo.save(user);
+        return "Successfully Changed password";
+    }
 }

@@ -10,4 +10,5 @@ public interface IUserService {
     UserResponseDto createUser(UserRegisterRequestDto user);
     String login(LoginRequestDto loginUser);
     String forgetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
+    String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
 }
