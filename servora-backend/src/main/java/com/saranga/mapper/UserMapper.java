@@ -1,5 +1,6 @@
 package com.saranga.mapper;
 
+import com.saranga.dto.usersDto.GetUserResponse;
 import com.saranga.dto.usersDto.UserRegisterRequestDto;
 import com.saranga.dto.usersDto.UserResponseDto;
 import com.saranga.entity.User;
@@ -19,6 +20,11 @@ public class UserMapper {
     public UserResponseDto toUserResponse(User user)
     {
         return new UserResponseDto(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getPhoneNumber(), user.getStatus());
+    }
+
+    public GetUserResponse toGetUserResponse(User user)
+    {
+        return new GetUserResponse(user.getId(), user.getFirstName(), user.getLastName(), user.getPhoneNumber(), user.getRole(), user.getStatus());
     }
 
     private UserRole toUserRole(String role) {

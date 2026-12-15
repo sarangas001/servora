@@ -1,10 +1,7 @@
 package com.saranga.service;
 
 import com.saranga.dto.UserPrincipal;
-import com.saranga.dto.usersDto.LoginRequestDto;
-import com.saranga.dto.usersDto.ResetPasswordRequestDto;
-import com.saranga.dto.usersDto.UserRegisterRequestDto;
-import com.saranga.dto.usersDto.UserResponseDto;
+import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
 import com.saranga.exception.UserException;
@@ -77,4 +74,12 @@ public class UserService implements IUserService{
         repo.save(user);
         return "Successfully Changed password";
     }
+
+    @Override
+    public GetUserResponse getUser(Integer id)
+    {
+        User user = repo.findById(id).get();
+        return mapper.toGetUserResponse(user);
+    }
+
 }
