@@ -19,10 +19,10 @@ public class UserPrincipal implements UserDetails {
         this.user = user;
     }
 
-    public UserPrincipal(Integer id, String emial, String password ,UserRole role)
+    public UserPrincipal(Integer id, String email, String password ,UserRole role)
     {
         user.setId(id);
-        user.setEmail(emial);
+        user.setEmail(email);
         user.setRole(role);
     }
 
@@ -46,4 +46,7 @@ public class UserPrincipal implements UserDetails {
         return new UserPrincipal(id, email, null, role);
     }
 
+    public User getUser() {
+        return user;
+    }
 }

@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Entity
 @Data
@@ -30,7 +30,20 @@ public class User {
     private byte[] profileImage;
     private Status status;
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
-    private Date dateOfBirth;
+    private LocalDate dateOfBirth;
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
-    private Date created_at;
+    private LocalDate created_at;
+
+    public User(String firstName, String lastName, String email, String password, String phoneNumber, UserRole role, byte[] profileImage, Status status, LocalDate dateOfBirth, LocalDate created_at) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.phoneNumber = phoneNumber;
+        this.role = role;
+        this.profileImage = profileImage;
+        this.status = status;
+        this.dateOfBirth = dateOfBirth;
+        this.created_at = created_at;
+    }
 }

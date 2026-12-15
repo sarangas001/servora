@@ -1,4 +1,4 @@
-package com.saranga.server;
+package com.saranga.service;
 
 import com.saranga.enums.UserRole;
 import io.jsonwebtoken.Claims;
@@ -30,7 +30,7 @@ public class JWTService {
      * without a database lookup. Trade-off: a role change or deleted account takes
      * effect when the token expires (at most 30 minutes).
      */
-    public String generateToken(Long userId, String email, UserRole role) {
+    public String generateToken(Integer userId, String email, UserRole role) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
                 .subject(email)

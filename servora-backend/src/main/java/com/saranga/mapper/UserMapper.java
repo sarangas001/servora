@@ -1,0 +1,36 @@
+package com.saranga.mapper;
+
+import com.saranga.dto.usersDto.UserRegisterRequestDto;
+import com.saranga.dto.usersDto.UserResponseDto;
+import com.saranga.entity.User;
+import com.saranga.enums.Status;
+import com.saranga.enums.UserRole;
+import org.springframework.stereotype.Component;
+
+import java.time.LocalDate;
+
+@Component
+public class UserMapper {
+    public User toUser(UserRegisterRequestDto u, String password, byte[] lob, Status status, LocalDate created_at)
+    {
+        return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(u.role().toLowerCase()), lob, status, toLocalDate(u.dateOfBirth()), created_at );
+    }
+
+    public UserResponseDto toUserResponse(User user)
+    {
+        return new UserResponseDto(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getPhoneNumber(), user.getStatus());
+    }
+
+    private UserRole toUserRole(String role) {
+        return switch (role) {
+            case "business" -> UserRole.BUSINESS;
+            case "admin" -> UserRole.ADMIN;
+            default -> UserRole.CUSTOMER;
+        };
+    }
+
+    private LocalDate toLocalDate(String date)
+    {
+        return LocalDate.parse(date);
+    }
+}

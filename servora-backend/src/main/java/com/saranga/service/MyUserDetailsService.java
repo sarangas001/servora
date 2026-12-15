@@ -1,4 +1,4 @@
-package com.saranga.server;
+package com.saranga.service;
 
 import com.saranga.dto.UserPrincipal;
 import com.saranga.entity.User;
