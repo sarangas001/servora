@@ -21,6 +21,7 @@ import java.time.LocalDate;
 
 @Service
 public class UserService implements IUserService{
+
     @Autowired
     private IUserRepo repo;
 
@@ -127,6 +128,14 @@ public class UserService implements IUserService{
         user.setStatus(Status.ACTIVE);
         repo.save(user);
         return "Successfully, Active the account";
+    }
+
+    @Override
+    public String inActiveTheUser(Integer id) {
+        User user = repo.findById(id).get();
+        user.setStatus(Status.INACTIVE);
+        repo.save(user);
+        return "Successfully, Inactive your account ";
     }
 
 }

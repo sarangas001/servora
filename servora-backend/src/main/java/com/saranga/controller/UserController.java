@@ -39,7 +39,13 @@ public class UserController
     @PatchMapping("/active/{id}")
     public ResponseEntity<String> updateUser(@PathVariable("id") Integer id)
     {
-        return new ResponseEntity<>(service.updateUser(user, image), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.activeTheUser(id), HttpStatus.ACCEPTED);
+    }
+
+    @DeleteMapping("/in-active/{id}")
+    public ResponseEntity<String> deleteUser(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.inActiveTheUser(id), HttpStatus.OK);
     }
 
 
