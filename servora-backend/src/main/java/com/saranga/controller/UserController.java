@@ -30,5 +30,11 @@ public class UserController
         return new ResponseEntity<>(service.uploadProfileImage(id, image), HttpStatus.CREATED);
     }
 
+    @PutMapping("/me")
+    public ResponseEntity<GetUserResponseDto> updateUser(@RequestPart GetUserResponseDto user, @RequestPart MultipartFile image)
+    {
+        return new ResponseEntity<>(service.updateUser(user, image), HttpStatus.CREATED);
+    }
+
 
 }

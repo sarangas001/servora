@@ -100,4 +100,21 @@ public class UserService implements IUserService{
         return mapper.toGetUserResponse(savedUser);
     }
 
+    @Override
+    public GetUserResponseDto updateUser(GetUserResponseDto user, MultipartFile image) {
+        User user1 = repo.findById(user.id()).get();
+        user1.setProfileImageName(image.getOriginalFilename());
+        user1.setProfileImageType(image.getContentType());
+
+        try {
+            user1.setProfileData(image.getBytes());
+        } catch (IOException e) {
+            throw UserException.imageProcessingException("Image not found, Upload again");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        User savedUser = repo.save(user1);
+        return mapper.toGetUserResponse(savedUser);
+    }
+
 }

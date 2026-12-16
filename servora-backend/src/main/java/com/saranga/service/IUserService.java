@@ -11,4 +11,5 @@ public interface IUserService {
     String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
     GetUserResponseDto getUser(Integer id);
     GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image);
+    GetUserResponseDto updateUser(GetUserResponseDto user, MultipartFile image);
 }
