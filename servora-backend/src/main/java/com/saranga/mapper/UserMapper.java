@@ -12,9 +12,9 @@ import java.time.LocalDate;
 
 @Component
 public class UserMapper {
-    public User toUser(UserRegisterRequestDto u, String password, byte[] lob, Status status, LocalDate created_at)
+    public User toUser(UserRegisterRequestDto u, String password, Status status, LocalDate created_at)
     {
-        return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(u.role().toLowerCase()), lob, status, toLocalDate(u.dateOfBirth()), created_at );
+        return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(u.role().toLowerCase()), status, toLocalDate(u.dateOfBirth()), created_at );
     }
 
     public UserResponseDto toUserResponse(User user)
@@ -24,7 +24,7 @@ public class UserMapper {
 
     public GetUserResponse toGetUserResponse(User user)
     {
-        return new GetUserResponse(user.getId(), user.getFirstName(), user.getLastName(), user.getPhoneNumber(), user.getRole(), user.getStatus());
+        return new GetUserResponse(user.getId(), user.getFirstName(), user.getLastName(),user.getEmail(), user.getPhoneNumber(), user.getRole(), user.getProfileImageName(), user.getProfileImageType(), user.getProfileData(),user.getStatus());
     }
 
     private UserRole toUserRole(String role) {

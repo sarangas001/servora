@@ -27,21 +27,23 @@ public class User {
     private String phoneNumber;
     private UserRole role;
     @Lob
-    private byte[] profileImage;
+    private String profileImageName;
+    private String profileImageType;
+    private byte[] profileData;
     private Status status;
+
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
     private LocalDate dateOfBirth;
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
     private LocalDate created_at;
 
-    public User(String firstName, String lastName, String email, String password, String phoneNumber, UserRole role, byte[] profileImage, Status status, LocalDate dateOfBirth, LocalDate created_at) {
+    public User(String firstName, String lastName, String email, String password, String phoneNumber, UserRole role, Status status, LocalDate dateOfBirth, LocalDate created_at) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.password = password;
         this.phoneNumber = phoneNumber;
         this.role = role;
-        this.profileImage = profileImage;
         this.status = status;
         this.dateOfBirth = dateOfBirth;
         this.created_at = created_at;

@@ -36,7 +36,7 @@ public class UserService implements IUserService{
 
     @Override
     public UserResponseDto createUser(UserRegisterRequestDto user) {
-        User mapperUser = mapper.toUser(user, encoder.encode(user.password()), null, Status.ACTIVE, LocalDate.now());
+        User mapperUser = mapper.toUser(user, encoder.encode(user.password()), Status.ACTIVE, LocalDate.now());
         User savedUser = repo.save(mapperUser);
         return mapper.toUserResponse(savedUser);
     }
