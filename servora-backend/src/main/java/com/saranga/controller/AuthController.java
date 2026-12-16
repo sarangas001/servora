@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@Tag(name = "User controller", description = "Managing the Users APIs")
+@Tag(name = "Auth controller", description = "Managing the Authentication & Authorization APIs")
 @RequestMapping("/api/auth")
 public class AuthController {
 

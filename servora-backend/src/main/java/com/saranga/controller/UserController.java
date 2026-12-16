@@ -2,6 +2,8 @@ package com.saranga.controller;
 
 import com.saranga.dto.usersDto.GetUserResponseDto;
 import com.saranga.service.IUserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -9,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "User controller", description = "Managing the Users APIs")
 public class UserController
 {
 
@@ -19,6 +22,7 @@ public class UserController
     }
 
     @GetMapping("/me/{id}")
+    @Operation(summary = "Get User", description = "Get users to a system")
     public ResponseEntity<GetUserResponseDto> getUser(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getUser(id), HttpStatus.OK);
