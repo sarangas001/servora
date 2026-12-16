@@ -24,4 +24,13 @@ public class Business {
     private Status status;
     @OneToOne
     private User user;
+
+    public Business( String name, String description, String email, String address, String phoneNumber, Status status) {
+        this.name = name;
+        this.description = description;
+        this.email = email;
+        this.address = address;
+        this.phoneNumber = phoneNumber;
+        this.status = status;
+    }
 }
