@@ -76,7 +76,7 @@ public class UserService implements IUserService{
     }
 
     @Override
-    public GetUserResponse getUser(Integer id)
+    public GetUserResponseDto getUser(Integer id)
     {
         User user = repo.findById(id).get();
         return mapper.toGetUserResponse(user);

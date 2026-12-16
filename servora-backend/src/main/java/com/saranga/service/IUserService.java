@@ -8,5 +8,5 @@ public interface IUserService {
     String login(LoginRequestDto loginUser);
     String forgetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
     String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
-    GetUserResponse getUser(Integer id);
+    GetUserResponseDto getUser(Integer id);
 }
