@@ -36,5 +36,11 @@ public class UserController
         return new ResponseEntity<>(service.updateUser(user, image), HttpStatus.CREATED);
     }
 
+    @PatchMapping("/active/{id}")
+    public ResponseEntity<String> updateUser(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.updateUser(user, image), HttpStatus.CREATED);
+    }
+
 
 }

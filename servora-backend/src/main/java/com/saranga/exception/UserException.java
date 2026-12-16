@@ -21,6 +21,16 @@ public class UserException extends RuntimeException
         return new UserException(HttpStatus.BAD_REQUEST, message);
     }
 
+    public static UserException inactiveUserException(String message)
+    {
+        return new UserException(HttpStatus.NOT_ACCEPTABLE, message);
+    }
+
+    public static UserException allReadyActiveUserException(String message)
+    {
+        return new UserException(HttpStatus.NOT_ACCEPTABLE, message);
+    }
+
     public HttpStatus getStatus() {
         return status;
     }

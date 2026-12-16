@@ -49,6 +49,9 @@ public class UserService implements IUserService{
 
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         User user = principal.getUser();
+
+        if (user.getStatus() == Status.ACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
+
         return jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
     }
 
@@ -115,6 +118,15 @@ public class UserService implements IUserService{
         }
         User savedUser = repo.save(user1);
         return mapper.toGetUserResponse(savedUser);
+    }
+
+    @Override
+    public String activeTheUser(Integer id) {
+        User user = repo.findById(id).get();
+        if (user.getStatus() == Status.INACTIVE) throw UserException.allReadyActiveUserException("Your account has been already Active");
+        user.setStatus(Status.ACTIVE);
+        repo.save(user);
+        return "Successfully, Active the account";
     }
 
 }

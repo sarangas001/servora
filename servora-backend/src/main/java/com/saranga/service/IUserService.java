@@ -12,4 +12,5 @@ public interface IUserService {
     GetUserResponseDto getUser(Integer id);
     GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image);
     GetUserResponseDto updateUser(GetUserResponseDto user, MultipartFile image);
+    String activeTheUser(Integer id);
 }
