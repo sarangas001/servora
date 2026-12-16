@@ -1,0 +1,27 @@
+package com.saranga.entity;
+
+import com.saranga.enums.Status;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.ToString;
+
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString
+public class Business {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Integer id;
+    private String name;
+    private String description;
+    private String email;
+    private String address;
+    private String phoneNumber;
+    private Status status;
+    @OneToOne
+    private User user;
+}
