@@ -14,7 +14,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 
 @Service
@@ -80,6 +82,22 @@ public class UserService implements IUserService{
     {
         User user = repo.findById(id).get();
         return mapper.toGetUserResponse(user);
+    }
+
+    @Override
+    public GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image) {
+        User user = repo.findById(id).get();
+        user.setProfileImageName(image.getOriginalFilename());
+        user.setProfileImageType(image.getContentType());
+        try {
+            user.setProfileData(image.getBytes());
+        } catch (IOException e) {
+            throw UserException.imageProcessingException("Image not found, Upload again");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        User savedUser = repo.save(user);
+        return mapper.toGetUserResponse(savedUser);
     }
 
 }

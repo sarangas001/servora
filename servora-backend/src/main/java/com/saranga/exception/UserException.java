@@ -16,6 +16,11 @@ public class UserException extends RuntimeException
       return new UserException(HttpStatus.NOT_FOUND, message);
     }
 
+    public static UserException imageProcessingException(String message)
+    {
+        return new UserException(HttpStatus.BAD_REQUEST, message);
+    }
+
     public HttpStatus getStatus() {
         return status;
     }

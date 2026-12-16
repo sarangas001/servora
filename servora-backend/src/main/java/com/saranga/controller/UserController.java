@@ -5,6 +5,7 @@ import com.saranga.service.IUserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/users")
@@ -21,6 +22,12 @@ public class UserController
     public ResponseEntity<GetUserResponseDto> getUser(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getUser(id), HttpStatus.OK);
+    }
+
+    @PostMapping("/profile/{id}")
+    public ResponseEntity<GetUserResponseDto> uploadProfileImage(@PathVariable("id") Integer id, @RequestPart MultipartFile image)
+    {
+        return new ResponseEntity<>(service.uploadProfileImage(id, image), HttpStatus.CREATED);
     }
 
 
