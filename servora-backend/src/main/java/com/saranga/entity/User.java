@@ -25,7 +25,8 @@ public class User {
     private String email;
     private String password;
     private String phoneNumber;
-    private UserRole role;
+    @OneToMany
+    private UsersRole usersRole;
     private String profileImageName;
     private String profileImageType;
     @Lob
@@ -38,7 +39,7 @@ public class User {
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
     private LocalDate created_at;
 
-    public User(String firstName, String lastName, String email, String password, String phoneNumber, UserRole role, Status status, LocalDate dateOfBirth, LocalDate created_at) {
+    public User(String firstName, String lastName, String email, String password, String phoneNumber, UsersRole role, Status status, LocalDate dateOfBirth, LocalDate created_at) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
