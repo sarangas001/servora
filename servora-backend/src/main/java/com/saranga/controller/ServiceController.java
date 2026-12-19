@@ -2,8 +2,7 @@ package com.saranga.controller;
 
 import com.saranga.dto.serviceDto.ServiceDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
-import com.saranga.entity.BService;
-import com.saranga.service.IServiceService;
+import com.saranga.service.impl.IServiceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

@@ -4,7 +4,7 @@ import com.saranga.dto.usersDto.LoginRequestDto;
 import com.saranga.dto.usersDto.ResetPasswordRequestDto;
 import com.saranga.dto.usersDto.UserRegisterRequestDto;
 import com.saranga.dto.usersDto.UserResponseDto;
-import com.saranga.service.IUserService;
+import com.saranga.service.impl.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.HttpStatus;

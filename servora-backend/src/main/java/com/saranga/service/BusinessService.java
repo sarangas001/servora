@@ -13,6 +13,7 @@ import com.saranga.mapper.BusinessMapper;
 import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBusinessRepo;
 import com.saranga.repo.IServiceRepo;
+import com.saranga.service.impl.IBusinessService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -23,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-public class BusinessService implements IBusinessService{
+public class BusinessService implements IBusinessService {
     private final IBusinessRepo repo;
     private final IServiceRepo serviceRepo;
     private final BusinessMapper mapper;

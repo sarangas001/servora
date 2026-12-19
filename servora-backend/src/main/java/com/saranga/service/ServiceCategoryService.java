@@ -2,6 +2,7 @@ package com.saranga.service;
 
 import com.saranga.entity.ServiceCategory;
 import com.saranga.repo.IServiceCategoryRepo;
+import com.saranga.service.impl.IServiceCategoryService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;

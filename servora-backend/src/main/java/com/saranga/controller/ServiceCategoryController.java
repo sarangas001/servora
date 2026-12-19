@@ -1,7 +1,7 @@
 package com.saranga.controller;
 
 import com.saranga.entity.ServiceCategory;
-import com.saranga.service.IServiceCategoryService;
+import com.saranga.service.impl.IServiceCategoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

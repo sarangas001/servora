@@ -9,6 +9,7 @@ import com.saranga.mapper.BranchMapper;
 import com.saranga.repo.IBranchRepo;
 import com.saranga.repo.IBusinessRepo;
 import com.saranga.repo.IServiceRepo;
+import com.saranga.service.impl.IBranchService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -17,7 +18,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-public class BranchService implements IBranchService{
+public class BranchService implements IBranchService {
     private final IBranchRepo repo;
     private final IBusinessRepo businessRepo;
     private final IServiceRepo serviceRepo;

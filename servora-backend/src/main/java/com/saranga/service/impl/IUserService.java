@@ -1,4 +1,4 @@
-package com.saranga.service;
+package com.saranga.service.impl;
 
 
 import com.saranga.dto.usersDto.*;

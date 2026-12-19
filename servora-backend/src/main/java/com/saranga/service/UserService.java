@@ -7,6 +7,7 @@ import com.saranga.enums.Status;
 import com.saranga.exception.UserException;
 import com.saranga.mapper.UserMapper;
 import com.saranga.repo.IUserRepo;
+import com.saranga.service.impl.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -20,7 +21,7 @@ import java.io.IOException;
 import java.time.LocalDate;
 
 @Service
-public class UserService implements IUserService{
+public class UserService implements IUserService {
 
     @Autowired
     private IUserRepo repo;

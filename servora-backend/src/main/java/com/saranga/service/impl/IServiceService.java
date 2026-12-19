@@ -1,8 +1,7 @@
-package com.saranga.service;
+package com.saranga.service.impl;
 
 import com.saranga.dto.serviceDto.ServiceDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
-import com.saranga.entity.BService;
 
 import java.util.List;
 
