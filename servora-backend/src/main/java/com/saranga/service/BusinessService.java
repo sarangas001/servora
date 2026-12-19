@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class BusinessService implements IBusinessService{
@@ -57,5 +58,29 @@ public class BusinessService implements IBusinessService{
         page.getTotalPages();
 
         return pageMapper.toPageResponse(content, (int) page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public BusinessDto getBusinessDetails(Integer id) {
+        Optional<Business> optional = repo.findById(id);
+        return mapper.toBusinessDto(optional.get());
+    }
+
+    @Override
+    public BusinessDto updateBusinessDetails(Integer id, BusinessDto businessDto) {
+        Optional<Business> optional = repo.findById(id);
+        Business business = optional.get();
+        Business mapperBusiness = mapper.toBusiness(business, businessDto);
+        Business saved = repo.save(mapperBusiness);
+        return mapper.toBusinessDto(saved);
+    }
+
+    @Override
+    public String changeTheStatusOfBusiness(Integer id, String status) {
+        Optional<Business> optional = repo.findById(id);
+        Business business = optional.get();
+        business.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
+        repo.save(business);
+        return "Successfully, " + status + " the " + business.getName() + " business";
     }
 }

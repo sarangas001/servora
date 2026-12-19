@@ -31,4 +31,23 @@ public class BusinessController {
         return new ResponseEntity<>(service.getMyAllBusiness(status, pageNo, size) , HttpStatus.OK);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<BusinessDto> getBusinessDetails(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.getBusinessDetails(id) , HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BusinessDto> updateBusinessDetails(@PathVariable("id") Integer id, @RequestBody BusinessDto businessDto)
+    {
+        return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.OK);
+    }
+
+    @PatchMapping("/{id}/{status}")
+    public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
+    {
+        return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);
+    }
+
+
 }
