@@ -3,6 +3,9 @@ package com.saranga.service;
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
+import com.saranga.entity.BService;
+
+import java.util.List;
 
 public interface IBusinessService {
     String addBusiness(BusinessDto businessDto);
@@ -10,4 +13,6 @@ public interface IBusinessService {
     BusinessDto getBusinessDetails(Integer id);
     BusinessDto updateBusinessDetails(Integer id, BusinessDto businessDto);
     String changeTheStatusOfBusiness(Integer id,String status);
+    PageResponseDto<BService> getServiceList(Integer id, String status, Integer pageNo, Integer size);
+    String addBusinessList(Integer id, List<Integer> services);
 }

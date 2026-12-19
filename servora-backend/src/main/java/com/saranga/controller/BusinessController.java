@@ -3,6 +3,7 @@ package com.saranga.controller;
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
+import com.saranga.entity.BService;
 import com.saranga.service.IBusinessService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +48,19 @@ public class BusinessController {
     public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
     {
         return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);
+    }
+
+    // Get services against to the business
+    @PostMapping("/{id}/services")
+    public ResponseEntity<String> addService(@PathVariable("id") Integer id,@RequestBody List<Integer> services)
+    {
+        return new ResponseEntity<>(service.addBusinessList(id, services) , HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/services")
+    public ResponseEntity<PageResponseDto<BService>> getServices(@PathVariable("id") Integer id,@RequestParam("status") String status,@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(service.getServiceList(id,status,pageNo,size) , HttpStatus.OK);
     }
 
 

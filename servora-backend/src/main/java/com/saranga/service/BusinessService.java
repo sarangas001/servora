@@ -4,12 +4,14 @@ import com.saranga.Utils.UserUtils;
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
+import com.saranga.entity.BService;
 import com.saranga.entity.Business;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
 import com.saranga.mapper.BusinessMapper;
 import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBusinessRepo;
+import com.saranga.repo.IServiceRepo;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -22,12 +24,16 @@ import java.util.Optional;
 @Service
 public class BusinessService implements IBusinessService{
     private final IBusinessRepo repo;
+    private final IServiceRepo serviceRepo;
     private final BusinessMapper mapper;
+    private final PageResponseMapper<BService> pageServiceMapper;
     private final PageResponseMapper<BusinessSummaryDto> pageMapper;
 
-    public BusinessService(IBusinessRepo repo, BusinessMapper mapper, UserUtils userUtils, PageResponseMapper<BusinessSummaryDto> pageMapper) {
+    public BusinessService(IBusinessRepo repo, BusinessMapper mapper, UserUtils userUtils, IServiceRepo serviceRepo, PageResponseMapper<BService> pageServiceMapper, PageResponseMapper<BusinessSummaryDto> pageMapper) {
         this.repo = repo;
         this.mapper = mapper;
+        this.serviceRepo = serviceRepo;
+        this.pageServiceMapper = pageServiceMapper;
         this.pageMapper = pageMapper;
     }
 
@@ -82,5 +88,30 @@ public class BusinessService implements IBusinessService{
         business.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
         repo.save(business);
         return "Successfully, " + status + " the " + business.getName() + " business";
+    }
+
+    @Override
+    public PageResponseDto<BService> getServiceList(Integer id, String status, Integer pageNo, Integer size)
+    {
+        String []properties = {"name", "description", "price", "duration", "status", "serviceCategory"};
+        Sort sort = Sort.by(status.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, properties);
+        PageRequest pageable = PageRequest.of(pageNo, size, sort);
+        Page<BService> page = serviceRepo.findByBusinessList_Id(id, pageable);
+        return pageServiceMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public String addBusinessList(Integer id, List<Integer> services) {
+        Business business = repo.findById(id).get();
+        List<BService> list = serviceRepo.findAllById(services);
+        for (BService s : list)
+        {
+            if (!s.getBusinessList().contains(business))
+            {
+                s.getBusinessList().add(business);
+            }
+        }
+        serviceRepo.saveAll(list);
+        return "Business added to " + list.size() + " Services";
     }
 }
