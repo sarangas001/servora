@@ -1,10 +1,12 @@
 package com.saranga.controller;
 
 import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.branchDto.BranchDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
+import com.saranga.service.IBranchService;
 import com.saranga.service.IBusinessService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +18,11 @@ import java.util.List;
 @RequestMapping("/api/business")
 public class BusinessController {
     private final IBusinessService service;
+    private final IBranchService branchService;
 
-    public BusinessController(IBusinessService service) {
+    public BusinessController(IBusinessService service, IBranchService branchService) {
         this.service = service;
+        this.branchService = branchService;
     }
 
     @PostMapping("/add")
@@ -64,5 +68,24 @@ public class BusinessController {
         return new ResponseEntity<>(service.getServiceList(id,status,pageNo,size) , HttpStatus.OK);
     }
 
+    // Branches
+    @PostMapping("/branch")
+    public ResponseEntity<BranchDto> createBranch(@RequestBody BranchDto branchDto)
+    {
+        return new ResponseEntity<>(branchService.createBranch(branchDto), HttpStatus.CREATED);
+    }
+
+
+    @GetMapping("/{id}/branch")
+    public ResponseEntity<PageResponseDto<BranchDto>> createBranch(@PathVariable("id") Integer id, @RequestParam("pageNo")Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/update")
+    public ResponseEntity<BranchDto> updateBranch(@RequestBody BranchDto branchDto)
+    {
+        return new ResponseEntity<>(branchService.updateBranch(branchDto), HttpStatus.CREATED);
+    }
 
 }

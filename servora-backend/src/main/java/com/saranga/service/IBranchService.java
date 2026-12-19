@@ -1,0 +1,11 @@
+package com.saranga.service;
+
+import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.branchDto.BranchDto;
+
+public interface IBranchService {
+    BranchDto createBranch(BranchDto branchDto);
+    PageResponseDto<BranchDto> getAllBranches(Integer id, Integer pageNo, Integer size);
+    BranchDto getBranchDetails(Integer id);
+    BranchDto updateBranch(BranchDto branchDto);
+}
