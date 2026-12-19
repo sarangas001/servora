@@ -3,6 +3,7 @@ package com.saranga.advice;
 import com.saranga.exception.ApiError;
 import com.saranga.exception.ApiException;
 import com.saranga.exception.UserException;
+import com.saranga.exception.UsersRoleException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataAccessResourceFailureException;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(UserException.class)
     public ResponseEntity<ApiError> handleUserException(UserException ex)
+    {
+        return build(ex.getStatus(), ex.getMessage());
+    }
+
+    @ExceptionHandler(UsersRoleException.class)
+    public ResponseEntity<ApiError> handleUsersRoleException(UsersRoleException ex)
     {
         return build(ex.getStatus(), ex.getMessage());
     }
