@@ -1,6 +1,7 @@
 package com.saranga.service;
 
 import com.saranga.dto.serviceDto.ServiceDto;
+import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.ServiceCategory;
 import com.saranga.enums.Status;
@@ -28,33 +29,36 @@ public class ServiceService implements IServiceService {
 
 
     @Override
-    public BService createService(ServiceDto serviceDto) {
+    public ServiceResponseDto createService(ServiceDto serviceDto) {
         Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
         ServiceCategory serviceCategory = optional.get();
         BService service = mapper.toService(serviceDto,serviceCategory);
-        return repo.save(service);
+        BService bService = repo.save(service);
+        return mapper.toServiceResponseDto(bService);
     }
 
     @Override
-    public BService getService(Integer id) {
+    public ServiceResponseDto getService(Integer id) {
         Optional<BService> optional = repo.findById(id);
-        return optional.get();
+        return mapper.toServiceResponseDto(optional.get());
     }
 
     @Override
-    public BService updateStatus(Integer id, String status) {
+    public ServiceResponseDto updateStatus(Integer id, String status) {
         BService bService = repo.findById(id).get();
         bService.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
-        return repo.save(bService);
+        BService bService1 = repo.save(bService);
+        return mapper.toServiceResponseDto(bService1);
     }
 
     @Override
-    public List<BService> getAllService() {
-        return repo.findAll();
+    public List<ServiceResponseDto> getAllService() {
+
+        return repo.findAll().stream().map(mapper::toServiceResponseDto).toList();
     }
 
     @Override
-    public BService updateService(Integer id, ServiceDto serviceDto) {
+    public ServiceResponseDto updateService(Integer id, ServiceDto serviceDto) {
         BService bService = repo.findById(id).get();
 
         Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
@@ -62,6 +66,7 @@ public class ServiceService implements IServiceService {
 
         BService service = mapper.toService(bService, serviceDto, serviceCategory);
 
-        return repo.save(service);
+        BService saved = repo.save(service);
+        return mapper.toServiceResponseDto(saved);
     }
 }

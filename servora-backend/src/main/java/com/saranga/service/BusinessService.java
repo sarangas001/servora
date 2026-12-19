@@ -4,6 +4,7 @@ import com.saranga.Utils.UserUtils;
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
+import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Business;
 import com.saranga.entity.User;
@@ -26,10 +27,10 @@ public class BusinessService implements IBusinessService{
     private final IBusinessRepo repo;
     private final IServiceRepo serviceRepo;
     private final BusinessMapper mapper;
-    private final PageResponseMapper<BService> pageServiceMapper;
+    private final PageResponseMapper<ServiceResponseDto> pageServiceMapper;
     private final PageResponseMapper<BusinessSummaryDto> pageMapper;
 
-    public BusinessService(IBusinessRepo repo, BusinessMapper mapper, UserUtils userUtils, IServiceRepo serviceRepo, PageResponseMapper<BService> pageServiceMapper, PageResponseMapper<BusinessSummaryDto> pageMapper) {
+    public BusinessService(IBusinessRepo repo, BusinessMapper mapper, UserUtils userUtils, IServiceRepo serviceRepo, PageResponseMapper<ServiceResponseDto> pageServiceMapper, PageResponseMapper<BusinessSummaryDto> pageMapper) {
         this.repo = repo;
         this.mapper = mapper;
         this.serviceRepo = serviceRepo;
@@ -91,12 +92,12 @@ public class BusinessService implements IBusinessService{
     }
 
     @Override
-    public PageResponseDto<BService> getServiceList(Integer id, String status, Integer pageNo, Integer size)
+    public PageResponseDto<ServiceResponseDto> getServiceList(Integer id, String status, Integer pageNo, Integer size)
     {
         String []properties = {"name", "description", "price", "duration", "status", "serviceCategory"};
         Sort sort = Sort.by(status.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, properties);
         PageRequest pageable = PageRequest.of(pageNo, size, sort);
-        Page<BService> page = serviceRepo.findByBusinessList_Id(id, pageable);
+        Page<ServiceResponseDto> page = serviceRepo.findByBusinessList_Id(id, pageable);
         return pageServiceMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }
 
