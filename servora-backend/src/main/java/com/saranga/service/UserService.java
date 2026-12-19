@@ -51,7 +51,7 @@ public class UserService implements IUserService{
         UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
         User user = principal.getUser();
 
-        if (user.getStatus() == Status.ACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
+        if (user.getStatus() == Status.INACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
 
         return jwtService.generateToken(user.getId(), user.getEmail(), user.getRole());
     }
@@ -105,26 +105,19 @@ public class UserService implements IUserService{
     }
 
     @Override
-    public GetUserResponseDto updateUser(GetUserResponseDto user, MultipartFile image) {
+    public GetUserResponseDto updateUser(GetUserResponseDto user) {
         User user1 = repo.findById(user.id()).get();
-        user1.setProfileImageName(image.getOriginalFilename());
-        user1.setProfileImageType(image.getContentType());
 
-        try {
-            user1.setProfileData(image.getBytes());
-        } catch (IOException e) {
-            throw UserException.imageProcessingException("Image not found, Upload again");
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-        User savedUser = repo.save(user1);
+        User mappedUser = mapper.toUser(user1, user);
+
+        User savedUser = repo.save(mappedUser);
         return mapper.toGetUserResponse(savedUser);
     }
 
     @Override
     public String activeTheUser(Integer id) {
         User user = repo.findById(id).get();
-        if (user.getStatus() == Status.INACTIVE) throw UserException.allReadyActiveUserException("Your account has been already Active");
+        if (user.getStatus() != Status.INACTIVE) throw UserException.allReadyActiveUserException("Your account has been already Active");
         user.setStatus(Status.ACTIVE);
         repo.save(user);
         return "Successfully, Active the account";

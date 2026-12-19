@@ -17,6 +17,16 @@ public class UserMapper {
         return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(u.role().toLowerCase()), status, toLocalDate(u.dateOfBirth()), created_at );
     }
 
+    public User toUser(User user, GetUserResponseDto u)
+    {
+        user.setFirstName(u.firstName());
+        user.setLastName(u.lastName());
+        user.setEmail(u.email());
+        user.setPhoneNumber(u.phoneNumber());
+        user.setDateOfBirth(u.dateOfBirth());
+        return user;
+    }
+
     public UserResponseDto toUserResponse(User user)
     {
         return new UserResponseDto(user.getId(), user.getFirstName(), user.getLastName(), user.getEmail(), user.getPhoneNumber(), user.getStatus());
@@ -24,7 +34,7 @@ public class UserMapper {
 
     public GetUserResponseDto toGetUserResponse(User user)
     {
-        return new GetUserResponseDto(user.getId(), user.getFirstName(), user.getLastName(),user.getEmail(), user.getPhoneNumber(), user.getRole(), user.getProfileImageName(), user.getProfileImageType(), user.getProfileData(),user.getStatus());
+        return new GetUserResponseDto(user.getId(), user.getFirstName(), user.getLastName(),user.getEmail(), user.getPhoneNumber(), user.getRole(), user.getProfileImageName(), user.getDateOfBirth(),user.getProfileImageType(), user.getProfileData(),user.getStatus());
     }
 
     private UserRole toUserRole(String role) {

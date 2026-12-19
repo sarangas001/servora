@@ -1,21 +1,33 @@
 package com.saranga.service;
 
 import com.saranga.Utils.UserUtils;
-import com.saranga.dto.usersDto.BusinessDto;
+import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.businessDtos.BusinessDto;
+import com.saranga.dto.businessDtos.BusinessSummaryDto;
 import com.saranga.entity.Business;
 import com.saranga.entity.User;
+import com.saranga.enums.Status;
 import com.saranga.mapper.BusinessMapper;
+import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBusinessRepo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class BusinessService implements IBusinessService{
     private final IBusinessRepo repo;
     private final BusinessMapper mapper;
+    private final PageResponseMapper<BusinessSummaryDto> pageMapper;
 
-    public BusinessService(IBusinessRepo repo, BusinessMapper mapper) {
+    public BusinessService(IBusinessRepo repo, BusinessMapper mapper, UserUtils userUtils, PageResponseMapper<BusinessSummaryDto> pageMapper) {
         this.repo = repo;
         this.mapper = mapper;
+        this.pageMapper = pageMapper;
     }
 
     @Override
@@ -26,7 +38,24 @@ public class BusinessService implements IBusinessService{
         Business business = mapper.toBusiness(businessDto);
 
         business.setUser(user);
+        business.setCreatedAt(LocalDateTime.now());
         repo.save(business);
-        return "Succsfully Added the business";
+        return "Successfully, Added the business";
+    }
+
+    @Override
+    public PageResponseDto<BusinessSummaryDto> getMyAllBusiness(String status, Integer pageNo, Integer size) {
+
+        User user = UserUtils.getUser();
+
+        Sort sort = Sort.by(status.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, "id", "name", "description", "status", "address", "createdAt");
+        PageRequest pageable = PageRequest.of(pageNo, size, sort);
+
+        Page<BusinessSummaryDto> page = repo.findByUser(user, pageable);
+        List<BusinessSummaryDto> content = page.getContent();
+
+        page.getTotalPages();
+
+        return pageMapper.toPageResponse(content, (int) page.getTotalElements(), page.getTotalPages());
     }
 }

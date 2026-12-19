@@ -35,13 +35,13 @@ public class UserController
     }
 
     @PutMapping("/me")
-    public ResponseEntity<GetUserResponseDto> updateUser(@RequestPart GetUserResponseDto user, @RequestPart MultipartFile image)
+    public ResponseEntity<GetUserResponseDto> updateUser(@RequestBody GetUserResponseDto user)
     {
-        return new ResponseEntity<>(service.updateUser(user, image), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.updateUser(user), HttpStatus.CREATED);
     }
 
     @PatchMapping("/active/{id}")
-    public ResponseEntity<String> updateUser(@PathVariable("id") Integer id)
+    public ResponseEntity<String> activeUser(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.activeTheUser(id), HttpStatus.ACCEPTED);
     }

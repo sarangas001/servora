@@ -21,6 +21,7 @@ public class UserPrincipal implements UserDetails {
 
     public UserPrincipal(Integer id, String email, String password ,UserRole role)
     {
+        user = user != null ? user : new User();
         user.setId(id);
         user.setEmail(email);
         user.setRole(role);

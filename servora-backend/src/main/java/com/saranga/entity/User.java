@@ -26,9 +26,10 @@ public class User {
     private String password;
     private String phoneNumber;
     private UserRole role;
-    @Lob
     private String profileImageName;
     private String profileImageType;
+    @Lob
+    @Column(name = "profile_data", columnDefinition = "LONGBLOB")
     private byte[] profileData;
     private Status status;
 

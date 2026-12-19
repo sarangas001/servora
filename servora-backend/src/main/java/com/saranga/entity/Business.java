@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -22,7 +24,8 @@ public class Business {
     private String address;
     private String phoneNumber;
     private Status status;
-    @OneToOne
+    private LocalDateTime createdAt;
+    @ManyToOne
     private User user;
 
     public Business( String name, String description, String email, String address, String phoneNumber, Status status) {
