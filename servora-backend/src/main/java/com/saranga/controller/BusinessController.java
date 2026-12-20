@@ -1,0 +1,90 @@
+package com.saranga.controller;
+
+import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.branchDto.BranchDto;
+import com.saranga.dto.businessDtos.BusinessDto;
+import com.saranga.dto.businessDtos.BusinessSummaryDto;
+import com.saranga.dto.serviceDto.ServiceResponseDto;
+import com.saranga.service.impl.IBranchService;
+import com.saranga.service.impl.IBusinessService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/business")
+public class BusinessController {
+    private final IBusinessService service;
+    private final IBranchService branchService;
+
+    public BusinessController(IBusinessService service, IBranchService branchService) {
+        this.service = service;
+        this.branchService = branchService;
+    }
+
+    @PostMapping("/add")
+    public ResponseEntity<String> addBusiness(@RequestBody BusinessDto businessDto)
+    {
+        return new ResponseEntity<>(service.addBusiness(businessDto) , HttpStatus.CREATED);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<PageResponseDto<BusinessSummaryDto>> getMyAllBusiness(@RequestParam("status") String status, @RequestParam("pageNo") Integer pageNo, @RequestParam Integer size)
+    {
+        return new ResponseEntity<>(service.getMyAllBusiness(status, pageNo, size) , HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BusinessDto> getBusinessDetails(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.getBusinessDetails(id) , HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<BusinessDto> updateBusinessDetails(@PathVariable("id") Integer id, @RequestBody BusinessDto businessDto)
+    {
+        return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.OK);
+    }
+
+    @PatchMapping("/{id}/{status}")
+    public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
+    {
+        return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);
+    }
+
+    // Get services against to the business
+    @PostMapping("/{id}/services")
+    public ResponseEntity<String> addService(@PathVariable("id") Integer id,@RequestBody List<Integer> services)
+    {
+        return new ResponseEntity<>(service.addBusinessList(id, services) , HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/services")
+    public ResponseEntity<PageResponseDto<ServiceResponseDto>> getServices(@PathVariable("id") Integer id, @RequestParam("status") String status, @RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(service.getServiceList(id,status,pageNo,size) , HttpStatus.OK);
+    }
+
+    // Branches
+    @PostMapping("/branch")
+    public ResponseEntity<BranchDto> createBranch(@RequestBody BranchDto branchDto)
+    {
+        return new ResponseEntity<>(branchService.createBranch(branchDto), HttpStatus.CREATED);
+    }
+
+
+    @GetMapping("/{id}/branch")
+    public ResponseEntity<PageResponseDto<BranchDto>> createBranch(@PathVariable("id") Integer id, @RequestParam("pageNo")Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/update/branch")
+    public ResponseEntity<BranchDto> updateBranch(@RequestBody BranchDto branchDto)
+    {
+        return new ResponseEntity<>(branchService.updateBranch(branchDto), HttpStatus.CREATED);
+    }
+
+}

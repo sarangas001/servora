@@ -1,0 +1,73 @@
+package com.saranga.service;
+
+import com.saranga.dto.serviceDto.ServiceDto;
+import com.saranga.dto.serviceDto.ServiceResponseDto;
+import com.saranga.entity.BService;
+import com.saranga.entity.ServiceCategory;
+import com.saranga.enums.Status;
+import com.saranga.mapper.ServiceMapper;
+import com.saranga.repo.IServiceCategoryRepo;
+import com.saranga.repo.IServiceRepo;
+import com.saranga.service.impl.IServiceService;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+
+@Service
+public class ServiceService implements IServiceService {
+    private final IServiceRepo repo;
+    private final IServiceCategoryRepo serviceCategoryRepo;
+
+    private final ServiceMapper mapper;
+
+    public ServiceService(IServiceRepo repo, IServiceCategoryRepo serviceCategoryRepo, ServiceMapper mapper) {
+        this.repo = repo;
+        this.serviceCategoryRepo = serviceCategoryRepo;
+        this.mapper = mapper;
+    }
+
+
+    @Override
+    public ServiceResponseDto createService(ServiceDto serviceDto) {
+        Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
+        ServiceCategory serviceCategory = optional.get();
+        BService service = mapper.toService(serviceDto,serviceCategory);
+        BService bService = repo.save(service);
+        return mapper.toServiceResponseDto(bService);
+    }
+
+    @Override
+    public ServiceResponseDto getService(Integer id) {
+        Optional<BService> optional = repo.findById(id);
+        return mapper.toServiceResponseDto(optional.get());
+    }
+
+    @Override
+    public ServiceResponseDto updateStatus(Integer id, String status) {
+        BService bService = repo.findById(id).get();
+        bService.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
+        BService bService1 = repo.save(bService);
+        return mapper.toServiceResponseDto(bService1);
+    }
+
+    @Override
+    public List<ServiceResponseDto> getAllService() {
+
+        return repo.findAll().stream().map(mapper::toServiceResponseDto).toList();
+    }
+
+    @Override
+    public ServiceResponseDto updateService(Integer id, ServiceDto serviceDto) {
+        BService bService = repo.findById(id).get();
+
+        Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
+        ServiceCategory serviceCategory = optional.get();
+
+        BService service = mapper.toService(bService, serviceDto, serviceCategory);
+
+        BService saved = repo.save(service);
+        return mapper.toServiceResponseDto(saved);
+    }
+}
