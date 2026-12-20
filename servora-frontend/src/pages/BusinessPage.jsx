@@ -31,7 +31,7 @@ export default function BusinessPage() {
     return (
       <div className="container biz-page">
         <ErrorState
-          title={biz.error.status >= 500 || biz.error.status === 404 ? "We couldn't find that business" : undefined}
+          title={biz.error.status === 404 ?"We couldn't find that business" : undefined}
           error={biz.error}
           onRetry={biz.reload}
         />

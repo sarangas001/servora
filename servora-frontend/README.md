@@ -41,9 +41,9 @@ src/
 
 A few responses don't include what the UI needs yet, so `src/api/discovery.js` fills the gaps on the client:
 
-- **Business and service ids** — `/api/public/all-business` and `/api/service/get-all` return no `id`. Discovery looks the
-  records up with `GET /api/business/{id}` and `GET /api/service/{id}`, then caches the result for the session.
-  The server logs a 500 for each id that doesn't exist.
+- **Service ids** — `/api/service/get-all` returns no `id`. Discovery looks the records up with `GET /api/service/{id}`,
+  then caches the result for the session. (`/api/public/all-business` now returns each business's `id`, so businesses
+  are no longer probed.)
 - **Branches for customers** — `/api/business/{id}/branch` is owner-only, so for customers branches are found through
   `GET /api/branch/{id}`.
 - **Branch service ids** — taken from `BranchDto.serviceIds` and paired, in order, with `/api/branch/{id}/services`.

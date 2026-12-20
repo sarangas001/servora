@@ -9,6 +9,7 @@ import com.saranga.entity.BService;
 import com.saranga.entity.Business;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
+import com.saranga.exception.BusinessException;
 import com.saranga.mapper.BusinessMapper;
 import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBusinessRepo;
@@ -70,8 +71,8 @@ public class BusinessService implements IBusinessService {
 
     @Override
     public BusinessDto getBusinessDetails(Integer id) {
-        Optional<Business> optional = repo.findById(id);
-        return mapper.toBusinessDto(optional.get());
+        Business business = repo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
+        return mapper.toBusinessDto(business);
     }
 
     @Override

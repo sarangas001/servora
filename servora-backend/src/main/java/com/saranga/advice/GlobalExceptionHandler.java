@@ -51,6 +51,12 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), ex.getMessage());
     }
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<ApiError> handleBusinessException(BusinessException ex)
+    {
+        return build(ex.getStatus(), ex.getMessage());
+    }
+
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
     public ResponseEntity<ApiError> handleBadLogin(Exception ex) {
         return build(HttpStatus.UNAUTHORIZED, "Email or password is incorrect.");
