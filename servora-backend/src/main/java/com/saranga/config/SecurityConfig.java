@@ -48,7 +48,7 @@ public class SecurityConfig {
                                 // public
                                 .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
                                 .requestMatchers("/error", "/actuator/health").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/api/public/**","/api/service/get-all", "/api/service/get-all", "/api/business/{id}/services", "/api/business/{id}","/api/branch/{id}/services").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/api/public/**","/api/service/get-all", "/api/category/get-all", "/api/business/{id}", "/api/business/{id}/services","/api/branch/{id}/services").permitAll()
 
                                 // Customer
                                 .requestMatchers(HttpMethod.GET, "/api/users/bookings", "/api/category/get-all", "/api/bookings/").hasRole("CUSTOMER")
