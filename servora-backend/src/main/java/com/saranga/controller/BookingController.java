@@ -30,13 +30,13 @@ public class BookingController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<String> getBooking(@PathVariable("id") Integer id, @RequestParam("status") String status)
+    public ResponseEntity<String> changeTheBookingStatus(@PathVariable("id") Integer id, @RequestParam("status") String status)
     {
         return new ResponseEntity<>(service.changeStatus(id, status), HttpStatus.CREATED);
     }
 
     @PutMapping("/reschedule")
-    public ResponseEntity<String> getBooking(@RequestBody RescheduleBookingRequestDto requestDto)
+    public ResponseEntity<String> rescheduleTheBookings(@RequestBody RescheduleBookingRequestDto requestDto)
     {
         return new ResponseEntity<>(service.resheduleBookings(requestDto), HttpStatus.CREATED);
     }

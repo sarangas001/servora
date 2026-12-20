@@ -2,11 +2,13 @@ package com.saranga.service;
 
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.branchDto.BranchDto;
+import com.saranga.dto.branchDto.BranchServiceListDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
 import com.saranga.mapper.BranchMapper;
+import com.saranga.mapper.ServiceMapper;
 import com.saranga.repo.IBranchRepo;
 import com.saranga.repo.IBusinessRepo;
 import com.saranga.repo.IServiceRepo;
@@ -24,12 +26,14 @@ public class BranchService implements IBranchService {
     private final IBusinessRepo businessRepo;
     private final IServiceRepo serviceRepo;
     private final BranchMapper mapper;
+    private final ServiceMapper serviceMapper;
 
-    public BranchService(IBranchRepo repo, IBusinessRepo businessRepo, IServiceRepo serviceRepo, BranchMapper mapper) {
+    public BranchService(IBranchRepo repo, IBusinessRepo businessRepo, IServiceRepo serviceRepo, BranchMapper mapper, ServiceMapper serviceMapper) {
         this.repo = repo;
         this.businessRepo = businessRepo;
         this.serviceRepo = serviceRepo;
         this.mapper = mapper;
+        this.serviceMapper = serviceMapper;
     }
 
 
@@ -65,5 +69,13 @@ public class BranchService implements IBranchService {
         List<BService> serviceList = serviceRepo.findAllById(branchDto.serviceIds());
         Branch saved = repo.save(mapper.toBranch(branchDto, business, serviceList));
         return mapper.toBranchDto(saved);
+    }
+
+    @Override
+    public BranchServiceListDto getAllServicesByBranchId(Integer id) {
+        Branch branch = repo.findById(id).get();
+        List<BService> serviceList = branch.getServiceList();
+        List<ServiceResponseDto> list = serviceList.stream().map(serviceMapper::toServiceResponseDto).toList();
+        return mapper.toBranchServiceListDto(branch, list);
     }
 }

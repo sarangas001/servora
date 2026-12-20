@@ -15,4 +15,5 @@ public interface IBusinessService {
     String changeTheStatusOfBusiness(Integer id,String status);
     PageResponseDto<ServiceResponseDto> getServiceList(Integer id, String status, Integer pageNo, Integer size);
     String addBusinessList(Integer id, List<Integer> services);
+    List<BusinessDto> getAllBusiness();
 }

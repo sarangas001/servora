@@ -1,6 +1,7 @@
 package com.saranga.controller;
 
 import com.saranga.dto.branchDto.BranchDto;
+import com.saranga.dto.branchDto.BranchServiceListDto;
 import com.saranga.service.impl.IBranchService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -20,6 +21,12 @@ public class BranchController {
     public ResponseEntity<BranchDto> getAllBranches(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getBranchDetails(id), HttpStatus.OK);
+    }
+
+    @GetMapping("/{id}/services")
+    public ResponseEntity<BranchServiceListDto> getAllServicesAgainstBranch(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.getAllServicesByBranchId(id), HttpStatus.OK);
     }
 
 }

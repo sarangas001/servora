@@ -1,6 +1,8 @@
 package com.saranga.mapper;
 
 import com.saranga.dto.branchDto.BranchDto;
+import com.saranga.dto.branchDto.BranchServiceListDto;
+import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
@@ -21,5 +23,9 @@ public class BranchMapper {
 
     public BranchDto toBranchDto(Branch branch) {
         return new BranchDto(branch.getId(), branch.getName(), branch.getAddress(), branch.getPhoneNumber(), branch.getBusiness().getId(), branch.getServiceList().stream().map(BService::getId).toList() );
+    }
+    public BranchServiceListDto toBranchServiceListDto(Branch branch, List<ServiceResponseDto> service)
+    {
+        return new BranchServiceListDto(branch.getId(), branch.getName(), service, service.size());
     }
 }

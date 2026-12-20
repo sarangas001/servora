@@ -116,4 +116,10 @@ public class BusinessService implements IBusinessService {
         serviceRepo.saveAll(list);
         return "Business added to " + list.size() + " Services";
     }
+
+    @Override
+    public List<BusinessDto> getAllBusiness() {
+        List<Business> list = repo.findAll();
+        return list.stream().map(mapper::toBusinessDto).toList();
+    }
 }
