@@ -1,9 +1,13 @@
 package com.saranga.controller;
 
+import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.bookingDtos.BookingResponseDto;
 import com.saranga.dto.usersDto.GetUserResponseDto;
+import com.saranga.service.impl.IBookingService;
 import com.saranga.service.impl.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,9 +20,11 @@ public class UserController
 {
 
     private final IUserService service;
+    private final IBookingService bookingService;
 
-    public UserController(IUserService service) {
+    public UserController(IUserService service, IBookingService bookingService) {
         this.service = service;
+        this.bookingService = bookingService;
     }
 
     @GetMapping("/me/{id}")
@@ -52,5 +58,10 @@ public class UserController
         return new ResponseEntity<>(service.inActiveTheUser(id), HttpStatus.OK);
     }
 
+    @GetMapping("/bookings")
+    public ResponseEntity<PageResponseDto<BookingResponseDto>> getMyBookings(@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(bookingService.getMyBookings(pageNo, size), HttpStatus.OK);
+    }
 
 }
