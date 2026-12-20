@@ -1,0 +1,93 @@
+/* ──────────────────────────────────────────────────────────────
+   Servora design tokens
+   Warm editorial: paper, ink and a single ember accent.
+   ────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Surfaces */
+  --paper: oklch(0.972 0.009 80);
+  --paper-2: oklch(0.948 0.012 78);
+  --paper-3: oklch(0.92 0.014 76);
+  --card: oklch(0.992 0.004 80);
+  --ink-surface: oklch(0.205 0.01 60);
+  --ink-surface-2: oklch(0.26 0.01 60);
+
+  /* Text */
+  --ink: oklch(0.2 0.01 60);
+  --ink-2: oklch(0.36 0.012 60);
+  --ink-3: oklch(0.5 0.012 60);
+  --ink-4: oklch(0.64 0.01 60);
+  --on-ink: oklch(0.96 0.008 80);
+  --on-ink-2: oklch(0.78 0.01 70);
+
+  /* Accent */
+  --ember: oklch(0.645 0.175 40);
+  --ember-deep: oklch(0.55 0.17 38);
+  --ember-soft: oklch(0.645 0.175 40 / 0.11);
+  --ember-glow: oklch(0.645 0.175 40 / 0.28);
+
+  /* States */
+  --moss: oklch(0.52 0.09 150);
+  --moss-soft: oklch(0.52 0.09 150 / 0.12);
+  --danger: oklch(0.55 0.19 27);
+  --danger-soft: oklch(0.55 0.19 27 / 0.1);
+  --amber: oklch(0.7 0.13 75);
+  --amber-soft: oklch(0.7 0.13 75 / 0.16);
+
+  /* Lines */
+  --line: oklch(0.2 0.01 60 / 0.08);
+  --line-strong: oklch(0.2 0.01 60 / 0.15);
+  --line-on-ink: oklch(0.96 0 0 / 0.1);
+
+  /* Type */
+  --font-display: 'Instrument Serif', 'Times New Roman', serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --text-display: clamp(3.25rem, 8.5vw + 0.5rem, 9.5rem);
+  --text-h1: clamp(2.5rem, 4.5vw + 1rem, 4.75rem);
+  --text-h2: clamp(1.9rem, 2.6vw + 0.75rem, 3.1rem);
+  --text-h3: clamp(1.3rem, 1.2vw + 0.8rem, 1.75rem);
+  --text-lg: clamp(1.075rem, 0.5vw + 0.9rem, 1.3rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.78rem;
+  --text-label: 0.72rem;
+
+  /* Space */
+  --space-2xs: 4px;
+  --space-xs: clamp(6px, 0.8vw, 8px);
+  --space-sm: clamp(10px, 1.2vw, 12px);
+  --space-md: clamp(16px, 2vw, 24px);
+  --space-lg: clamp(24px, 3vw, 36px);
+  --space-xl: clamp(40px, 5vw, 64px);
+  --space-2xl: clamp(64px, 8vw, 120px);
+  --space-3xl: clamp(96px, 12vw, 180px);
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Depth */
+  --shadow-sm: 0 1px 2px oklch(0.2 0.02 60 / 0.06), 0 0 0 1px var(--line);
+  --shadow: 0 1px 2px oklch(0.2 0.02 60 / 0.05), 0 8px 24px -8px oklch(0.2 0.02 60 / 0.12), 0 0 0 1px var(--line);
+  --shadow-lg: 0 2px 4px oklch(0.2 0.02 60 / 0.04), 0 24px 60px -18px oklch(0.2 0.02 60 / 0.25), 0 0 0 1px var(--line);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-micro: 150ms;
+  --dur-sm: 250ms;
+  --dur-md: 420ms;
+  --dur-lg: 700ms;
+
+  /* Layout */
+  --container: 1240px;
+  --gutter: clamp(20px, 5vw, 56px);
+  --nav-h: 68px;
+  --sidebar-w: 264px;
+}
