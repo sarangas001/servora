@@ -2,7 +2,7 @@
  * Discovery helpers.
  *
  * Some responses don't carry the record ids the UI needs to link to things
- * (the public business list, the service catalogue), and customers can't list
+ * (the service catalogue), and customers can't list
  * a business's branches directly. These helpers fill the gaps on the client:
  *
  *  - They always try the direct endpoint first and use real ids when present,
@@ -69,24 +69,9 @@ async function probeIds(fetchOne, { expected = Infinity, blocks = 6, blockSize =
   return found
 }
 
-const businessKey = (b) =>
-  [b?.name, b?.email, b?.address, b?.phoneNumber].map((v) => (v ?? '').toString().trim().toLowerCase()).join('|')
-
-/** The public business list, with an `id` on every business that could be matched. */
+/** The public business list. Every business carries its own `id`. */
 export function publicBusinesses() {
-  return cached('businesses', 60_000, async () => {
-    const list = (await api.publicApi.businesses()) ?? []
-    if (list.every((b) => b.id != null)) return list
-
-    const found = await probeIds((id) => api.business.get(id), { expected: list.length })
-    const byKey = new Map()
-    for (const [id, data] of found) {
-      const k = businessKey(data)
-      if (!byKey.has(k)) byKey.set(k, [])
-      byKey.get(k).push(id)
-    }
-    return list.map((b) => ({ ...b, id: b.id ?? byKey.get(businessKey(b))?.shift() ?? null }))
-  })
+  return cached('businesses', 60_000, async () => (await api.publicApi.businesses()) ?? [])
 }
 
 /** Every branch the signed-in user can open, keyed by id. */

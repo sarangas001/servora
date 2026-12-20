@@ -26,7 +26,7 @@ public class BusinessMapper {
 
     public BusinessDto toBusinessDto(Business b)
     {
-        return new BusinessDto(b.getName(), b.getDescription(), b.getEmail(), b.getAddress(), b.getPhoneNumber(), b.getStatus().toString());
+        return new BusinessDto(b.getId(),b.getName(), b.getDescription(), b.getEmail(), b.getAddress(), b.getPhoneNumber(), b.getStatus().toString());
     }
 
     private Status toStatus(String status) {
