@@ -18,7 +18,7 @@ public class BookingItem {
     private Double price;
     @ManyToOne
     private Booking booking;
-    @ManyToMany
+    @OneToOne
     private BService service;
 
     public BookingItem(Double price, Booking booking, BService service) {

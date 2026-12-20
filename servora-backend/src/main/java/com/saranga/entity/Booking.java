@@ -29,8 +29,10 @@ public class Booking {
     private LocalTime endTime;
     private String specialNote;
     private LocalDateTime createdAt;
-    @OneToMany
+
+    @OneToOne
     private User user;
+
     @ManyToOne
     private Business business;
     @ManyToOne

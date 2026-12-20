@@ -3,13 +3,11 @@ package com.saranga.service;
 import com.saranga.dto.UserPrincipal;
 import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
-import com.saranga.entity.UsersRole;
 import com.saranga.enums.Status;
 import com.saranga.enums.UserRole;
 import com.saranga.exception.UserException;
 import com.saranga.mapper.UserMapper;
 import com.saranga.repo.IUserRepo;
-import com.saranga.repo.IUsersRoleRepo;
 import com.saranga.service.impl.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -28,8 +26,6 @@ public class UserService implements IUserService {
 
     @Autowired
     private IUserRepo repo;
-    @Autowired
-    private IUsersRoleRepo usersRoleRepo;
 
     @Autowired
     private UserMapper mapper;
@@ -45,21 +41,11 @@ public class UserService implements IUserService {
 
     @Override
     public UserResponseDto createUser(UserRegisterRequestDto user) {
-        UserRole role;
-        if (user.role().equalsIgnoreCase("customer"))
-        {
-            role = UserRole.CUSTOMER;
-        }else if (user.role().equalsIgnoreCase("admin"))
-        {
-            role = UserRole.ADMIN;
-        } else if (user.role().equalsIgnoreCase("business")) {
-            role = UserRole.BUSINESS;
-        }else {
-            role = UserRole.EMPLOYEE;
-        }
-        UsersRole usersRole = usersRoleRepo.findByRole(role);
-        User mapperUser = mapper.toUser(user, encoder.encode(user.password()), Status.ACTIVE, LocalDate.now(), usersRole);
+        System.out.println(user.role());
+        User mapperUser = mapper.toUser(user, encoder.encode(user.password()), Status.ACTIVE, LocalDate.now(), user.role());
+        System.out.println(mapperUser.getUserRole());
         User savedUser = repo.save(mapperUser);
+        System.out.println(savedUser.getUserRole());
         return mapper.toUserResponse(savedUser);
     }
 
@@ -72,7 +58,7 @@ public class UserService implements IUserService {
 
         if (user.getStatus() == Status.INACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
 
-        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUsersRole().getRole());
+        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUserRole());
     }
 
     @Override

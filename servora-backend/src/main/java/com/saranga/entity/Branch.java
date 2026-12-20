@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.util.List;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -21,13 +23,13 @@ public class Branch {
     @ManyToOne
     private Business business;
     @ManyToMany
-    private BService service;
+    private List<BService> serviceList;
 
-    public Branch(String name, String address, String phoneNumber, Business business, BService service) {
+    public Branch(String name, String address, String phoneNumber, Business business, List<BService> serviceList) {
         this.name = name;
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.business = business;
-        this.service = service;
+        this.serviceList = serviceList;
     }
 }

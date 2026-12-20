@@ -81,7 +81,7 @@ public class BusinessController {
         return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.CREATED);
     }
 
-    @PutMapping("/update")
+    @PutMapping("/update/branch")
     public ResponseEntity<BranchDto> updateBranch(@RequestBody BranchDto branchDto)
     {
         return new ResponseEntity<>(branchService.updateBranch(branchDto), HttpStatus.CREATED);

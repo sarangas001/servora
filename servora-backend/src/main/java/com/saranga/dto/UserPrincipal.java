@@ -19,17 +19,17 @@ public class UserPrincipal implements UserDetails {
         this.user = user;
     }
 
-    public UserPrincipal(Integer id, String email, String password ,UserRole role)
+    public UserPrincipal(Integer id, String email, String password, UserRole userRole)
     {
         user = user != null ? user : new User();
         user.setId(id);
         user.setEmail(email);
-        user.setRole(role);
+        user.setUserRole(userRole);
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_"+ user.getRole().name()));
+        return List.of(new SimpleGrantedAuthority("ROLE_"+ user.getUserRole().name() ));
     }
 
     @Override
