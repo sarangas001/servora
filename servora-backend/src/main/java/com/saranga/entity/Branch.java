@@ -20,7 +20,7 @@ public class Branch {
     private String name;
     private String address;
     private String phoneNumber;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private Business business;
     @ManyToMany
     private List<BService> serviceList;

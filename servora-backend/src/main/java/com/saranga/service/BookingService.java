@@ -13,6 +13,7 @@ import com.saranga.service.impl.IBookingService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -74,6 +75,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BookingResponseDto getBooking(Integer id) {
         Booking booking = repo.findById(id).get();
         List<BookingResponseItemDto> list = booking.getBookingItems().stream().map(mapper::toBookingResponseItemDto).toList();
@@ -81,6 +83,7 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponseDto<BookingResponseDto> getMyBookings(Integer pageNo, Integer size) {
         PageRequest pageable = PageRequest.of(pageNo, size);
         User user = UserUtils.getUser();

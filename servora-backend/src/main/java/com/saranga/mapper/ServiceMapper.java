@@ -24,9 +24,14 @@ public class ServiceMapper {
         return service;
     }
 
-    public ServiceResponseDto toServiceResponseDto(BService service)
+    public ServiceResponseDto toServiceResponseDto(BService s)
     {
-        return new ServiceResponseDto(service.getName(), service.getDescription(), service.getPrice(), service.getDuration(), service.getStatus(), service.getServiceCategory());
+        ServiceCategory c = s.getServiceCategory();
+        return new ServiceResponseDto(s.getId(), s.getName(), s.getDescription(), s.getPrice(),
+                s.getDuration(), s.getStatus(),
+                c != null ? c.getId() : null,
+                c != null ? c.getName() : null
+                );
     }
 
     private Status toStatus(String status)

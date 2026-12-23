@@ -296,7 +296,7 @@ export default function Book() {
                               <strong>{s.name}</strong>
                               <span>
                                 <Clock aria-hidden /> {duration(s.duration)}
-                                {s.serviceCategory?.name && ` · ${s.serviceCategory.name}`}
+                                {s.categoryName && ` · ${s.categoryName}`}
                                 {unavailable && ' · Unavailable'}
                               </span>
                             </span>

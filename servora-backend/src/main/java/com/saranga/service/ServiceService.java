@@ -10,6 +10,7 @@ import com.saranga.repo.IServiceCategoryRepo;
 import com.saranga.repo.IServiceRepo;
 import com.saranga.service.impl.IServiceService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -39,12 +40,14 @@ public class ServiceService implements IServiceService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public ServiceResponseDto getService(Integer id) {
         Optional<BService> optional = repo.findById(id);
         return mapper.toServiceResponseDto(optional.get());
     }
 
     @Override
+    @Transactional
     public ServiceResponseDto updateStatus(Integer id, String status) {
         BService bService = repo.findById(id).get();
         bService.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);

@@ -25,7 +25,7 @@ public class Business {
     private String phoneNumber;
     private Status status;
     private LocalDateTime createdAt;
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
     public Business( String name, String description, String email, String address, String phoneNumber, Status status) {

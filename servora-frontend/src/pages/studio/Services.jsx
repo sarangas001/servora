@@ -27,7 +27,7 @@ export default function Services() {
     return (services.data ?? []).filter(
       (s) =>
         (!n || `${s.name} ${s.description ?? ''}`.toLowerCase().includes(n)) &&
-        (cat === 'all' || String(s.serviceCategory?.id) === cat),
+        (cat === 'all' || String(s.categoryId) === cat),
     )
   }, [services.data, q, cat])
 
@@ -141,7 +141,7 @@ export default function Services() {
             <motion.li key={s.id} variants={stagger.item} className="svc-table__row svc-table__row--edit">
               <span className="svc-table__name">
                 <strong>{s.name}</strong>
-                <span>{s.serviceCategory?.name ?? 'Uncategorised'}</span>
+                <span>{s.categoryName ?? 'Uncategorised'}</span>
               </span>
               <span className="svc-table__dur">
                 <Clock aria-hidden /> {duration(s.duration)}
