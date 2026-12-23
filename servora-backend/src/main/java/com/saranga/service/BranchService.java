@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -47,6 +48,7 @@ public class BranchService implements IBranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public PageResponseDto<BranchDto> getAllBranches(Integer id, Integer pageNo, Integer size) {
         Business business = businessRepo.findById(id).get();
         PageRequest pageable = PageRequest.of(pageNo, size);
@@ -58,12 +60,14 @@ public class BranchService implements IBranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BranchDto getBranchDetails(Integer id) {
         Branch branch = repo.findById(id).get();
         return mapper.toBranchDto(branch);
     }
 
     @Override
+    @Transactional
     public BranchDto updateBranch(BranchDto branchDto) {
         Business business = businessRepo.findById(branchDto.businessId()).get();
         List<BService> serviceList = serviceRepo.findAllById(branchDto.serviceIds());
@@ -72,6 +76,7 @@ public class BranchService implements IBranchService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BranchServiceListDto getAllServicesByBranchId(Integer id) {
         Branch branch = repo.findById(id).get();
         List<BService> serviceList = branch.getServiceList();

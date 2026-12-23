@@ -6,7 +6,9 @@ import com.saranga.enums.Status;
 import java.time.LocalTime;
 
 public record ServiceResponseDto(
-        String name, String description, Double price
-        , LocalTime duration, Status status, ServiceCategory serviceCategory
+        Integer id, String name, String description, Double price
+        , LocalTime duration, Status status,
+        Integer categoryId,
+        String categoryName
 ) {
 }

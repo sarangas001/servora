@@ -23,7 +23,7 @@ export default function Categories() {
   const counts = useMemo(() => {
     const m = {}
     for (const s of services.data ?? []) {
-      const k = s.serviceCategory?.id
+      const k = s.categoryId
       if (k != null) m[k] = (m[k] ?? 0) + 1
     }
     return m

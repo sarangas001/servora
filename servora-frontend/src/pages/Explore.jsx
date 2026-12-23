@@ -52,7 +52,7 @@ function ServiceCard({ s }) {
   return (
     <motion.div variants={stagger.item} layout className="svc-card">
       <div className="svc-card__head">
-        <span className="badge badge--plain">{s.serviceCategory?.name ?? 'Uncategorised'}</span>
+        <span className="badge badge--plain">{s.categoryName ?? 'Uncategorised'}</span>
         <StatusBadge status={s.status} activeLabel="Available" inactiveLabel="Unavailable" />
       </div>
       <h3 className="svc-card__name">{s.name}</h3>
@@ -106,8 +106,8 @@ export default function Explore() {
     () =>
       (services.data ?? []).filter(
         (s) =>
-          match(s.name, s.description, s.serviceCategory?.name) &&
-          (cat === 'all' || String(s.serviceCategory?.id) === cat) &&
+          match(s.name, s.description, s.categoryName) &&
+          (cat === 'all' || String(s.categoryId) === cat) &&
           (!onlyOpen || isActive(s.status)),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -117,7 +117,7 @@ export default function Explore() {
   const counts = useMemo(() => {
     const m = {}
     for (const s of services.data ?? []) {
-      const k = String(s.serviceCategory?.id ?? 'none')
+      const k = String(s.categoryId ?? 'none')
       m[k] = (m[k] ?? 0) + 1
     }
     return m

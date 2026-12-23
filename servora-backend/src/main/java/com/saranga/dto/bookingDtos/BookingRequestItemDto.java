@@ -4,6 +4,6 @@ import com.saranga.entity.User;
 
 public record BookingRequestItemDto(
         Integer ServiceId,
-        User employeeId
+        Integer employeeId
 ) {
 }

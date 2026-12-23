@@ -16,9 +16,11 @@ public class BookingItem {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     private Double price;
-    @ManyToOne
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private Booking booking;
-    @OneToOne
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private BService service;
 
     public BookingItem(Double price, Booking booking, BService service) {
