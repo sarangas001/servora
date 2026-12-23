@@ -185,7 +185,7 @@ function ServicesTab({ businessId }) {
             <li key={`${s.name}-${i}`} className="svc-table__row">
               <span className="svc-table__name">
                 <strong>{s.name}</strong>
-                <span>{s.serviceCategory?.name ?? 'Uncategorised'}</span>
+                <span>{s.categoryName ?? 'Uncategorised'}</span>
               </span>
               <span className="svc-table__dur">
                 <Clock aria-hidden /> {duration(s.duration)}

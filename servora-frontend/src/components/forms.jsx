@@ -121,7 +121,7 @@ export function ServiceForm({ initial, categories = [], onSubmit, onCancel, subm
     price: initial?.price ?? '',
     hours: String(Math.floor(mins / 60)),
     minutes: String(mins % 60),
-    serviceCategoryId: initial?.serviceCategory?.id ? String(initial.serviceCategory.id) : categories[0]?.id ? String(categories[0].id) : '',
+    serviceCategoryId: initial?.categoryId != null ? String(initial.categoryId) : categories[0]?.id ? String(categories[0].id) : '',
     status: initial?.status ?? 'ACTIVE',
   })
   const [busy, setBusy] = useState(false)
@@ -237,7 +237,7 @@ export function ServicePicker({ services = [], value = [], onChange, disabledIds
   const [q, setQ] = useState('')
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase()
-    return services.filter((s) => !n || `${s.name} ${s.serviceCategory?.name ?? ''}`.toLowerCase().includes(n))
+    return services.filter((s) => !n || `${s.name} ${s.categoryName ?? ''}`.toLowerCase().includes(n))
   }, [services, q])
   const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id])
 
@@ -271,7 +271,7 @@ export function ServicePicker({ services = [], value = [], onChange, disabledIds
                 <span className="picker__name">
                   {s.name}
                   <span>
-                    {s.serviceCategory?.name ?? 'Uncategorised'}
+                    {s.categoryName ?? 'Uncategorised'}
                     {locked && ' · already added'}
                   </span>
                 </span>

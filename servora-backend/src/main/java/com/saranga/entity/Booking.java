@@ -30,14 +30,17 @@ public class Booking {
     private String specialNote;
     private LocalDateTime createdAt;
 
-    @OneToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
+    @ToString.Exclude
     private Business business;
-    @ManyToOne
+
+    @ManyToOne(fetch = FetchType.LAZY)
     private Branch branch;
-    @OneToMany
+
+    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BookingItem> bookingItems;
 
     public Booking(String reference, Status status, LocalDate date, LocalTime startTime, LocalTime endTime, String specialNote, LocalDateTime createdAt, User user, Business business, Branch branch) {

@@ -15,6 +15,6 @@ public class CustomerProfile {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     private User user;
 }
