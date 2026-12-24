@@ -1,5 +1,6 @@
 package com.saranga.service;
 
+import com.saranga.Utils.UserUtils;
 import com.saranga.dto.UserPrincipal;
 import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
@@ -10,6 +11,8 @@ import com.saranga.mapper.UserMapper;
 import com.saranga.repo.IUserRepo;
 import com.saranga.service.impl.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -36,16 +39,25 @@ public class UserService implements IUserService {
     @Autowired
     private JWTService jwtService;
 
+    @Autowired
+    private TokenVersionService tokenVersions;
+
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
 
     @Override
     public UserResponseDto createUser(UserRegisterRequestDto user) {
-        System.out.println(user.role());
+        boolean foundUser = repo.existsByEmail(user.email());
+        if (foundUser) throw new UserException(HttpStatus.CONFLICT, "An account with this email already exists");
         User mapperUser = mapper.toUser(user, encoder.encode(user.password()), Status.ACTIVE, LocalDate.now(), user.role());
-        System.out.println(mapperUser.getUserRole());
-        User savedUser = repo.save(mapperUser);
-        System.out.println(savedUser.getUserRole());
+        User savedUser;
+
+        try{
+            savedUser = repo.save(mapperUser);
+        }catch (DataIntegrityViolationException ex)
+        {
+            throw new UserException(HttpStatus.CONFLICT, "An account with this email exists");
+        }
         return mapper.toUserResponse(savedUser);
     }
 
@@ -58,46 +70,46 @@ public class UserService implements IUserService {
 
         if (user.getStatus() == Status.INACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
 
-        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUserRole());
+        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUserRole(), user.getTokenVersion());
     }
 
     @Override
-    public String forgetPassword(ResetPasswordRequestDto resetPasswordRequestDto) {
-        if (!resetPasswordRequestDto.confirmPassword().equals(resetPasswordRequestDto.newPassword())) throw UserException.passwordNotMatched("Password is not matched");
-        String newHashedPassword = encoder.encode(resetPasswordRequestDto.newPassword());
+    public String forgetPassword(ForgetPasswordRequestDto forgetPasswordRequestDto) {
+        User user = repo.findByEmail(forgetPasswordRequestDto.email()).orElseThrow(() -> UserException.userNotFound("User not found"));
+        String newHashedPassword = encoder.encode(forgetPasswordRequestDto.newPassword());
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        User user = principal.getUser();
         user.setPassword(newHashedPassword);
-        repo.save(user);
+        saveAndSignOutEverywhere(user);
         return "Successfully Changed password";
     }
+
     @Override
-    public String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto) {
+    public String resetPassword(ResetPasswordRequestDto dto) {
+        if (!dto.confirmPassword().equals(dto.newPassword())) throw UserException.passwordNotMatched("Password is not Matched");
 
-        String newHashedPassword = encoder.encode(resetPasswordRequestDto.newPassword());
+        Integer id = UserUtils.getUser().getId();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
 
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
-        User user = principal.getUser();
-        user.setPassword(newHashedPassword);
-        repo.save(user);
+        user.setPassword(encoder.encode(dto.newPassword()));
+        saveAndSignOutEverywhere(user);
         return "Successfully Changed password";
     }
 
     @Override
     public GetUserResponseDto getUser(Integer id)
     {
-        User user = repo.findById(id).get();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
         return mapper.toGetUserResponse(user);
     }
 
     @Override
     public GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image) {
-        User user = repo.findById(id).get();
+
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
+
         user.setProfileImageName(image.getOriginalFilename());
         user.setProfileImageType(image.getContentType());
+
         try {
             user.setProfileData(image.getBytes());
         } catch (IOException e) {
@@ -105,23 +117,30 @@ public class UserService implements IUserService {
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
+
         User savedUser = repo.save(user);
         return mapper.toGetUserResponse(savedUser);
     }
 
     @Override
     public GetUserResponseDto updateUser(GetUserResponseDto user) {
-        User user1 = repo.findById(user.id()).get();
+        User user1 = repo.findById(user.id()).orElseThrow(() -> UserException.userNotFound("User not found : " + user.id()));
 
         User mappedUser = mapper.toUser(user1, user);
 
-        User savedUser = repo.save(mappedUser);
+        User savedUser;
+
+        try {
+            savedUser = repo.save(mappedUser);
+        } catch (DataIntegrityViolationException e) {
+            throw new UserException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
         return mapper.toGetUserResponse(savedUser);
     }
 
     @Override
     public String activeTheUser(Integer id) {
-        User user = repo.findById(id).get();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
         if (user.getStatus() != Status.INACTIVE) throw UserException.allReadyActiveUserException("Your account has been already Active");
         user.setStatus(Status.ACTIVE);
         repo.save(user);
@@ -130,10 +149,25 @@ public class UserService implements IUserService {
 
     @Override
     public String inActiveTheUser(Integer id) {
-        User user = repo.findById(id).get();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
         user.setStatus(Status.INACTIVE);
         repo.save(user);
         return "Successfully, Inactive your account ";
+    }
+
+    @Override
+    public String logoutAll() {
+        Integer id = UserUtils.getUser().getId();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
+        saveAndSignOutEverywhere(user);
+        return "Signed out on all devices";
+    }
+
+
+    private void saveAndSignOutEverywhere(User user) {
+        user.setTokenVersion(user.getTokenVersion() + 1);
+        repo.save(user);                    // 1. save first
+        tokenVersions.clear(user.getId());  // 2. then clear the cache
     }
 
 }

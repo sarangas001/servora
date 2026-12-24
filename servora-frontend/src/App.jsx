@@ -14,6 +14,7 @@ import NotFound from './pages/NotFound'
 import MyBookings from './pages/account/MyBookings'
 import Profile from './pages/account/Profile'
 import Settings from './pages/account/Settings'
+import ForgotPassword from './pages/auth/ForgotPassword'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import BusinessManage from './pages/studio/BusinessManage'
@@ -65,6 +66,7 @@ export default function App() {
           >
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
+            <Route path="forgot-password" element={<ForgotPassword />} />
           </Route>
 
           <Route

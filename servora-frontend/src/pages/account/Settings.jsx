@@ -20,13 +20,16 @@ export default function Settings() {
   const changePassword = async (e) => {
     e.preventDefault()
     if (pw.next.length < 6) return setPwErr('Use at least 6 characters.')
+    if (pw.next.length > 72) return setPwErr('Use 72 characters or fewer.')
     if (pw.next !== pw.confirm) return setPwErr("The passwords don't match.")
     setPwBusy(true)
     setPwErr(null)
     try {
       await api.auth.changePassword(pw.next, pw.confirm)
-      setPw({ next: '', confirm: '' })
-      toast.success('Password changed', 'Use it the next time you sign in.')
+      // The server cancels every token on a password change, including this one.
+      signOutLocal()
+      toast.success('Password changed', 'Sign in with your new password.')
+      navigate('/login')
     } catch (err) {
       setPwErr(errorMessage(err))
     } finally {
