@@ -20,6 +20,7 @@ function validate(f) {
   if (!f.phoneNumber.trim()) e.phoneNumber = 'Add a phone number.'
   if (!f.dateOfBirth) e.dateOfBirth = 'Add your date of birth.'
   if (f.password.length < 6) e.password = 'Use at least 6 characters.'
+  else if (f.password.length > 72) e.password = 'Use 72 characters or fewer.'
   if (f.confirm !== f.password) e.confirm = "The passwords don't match."
   return e
 }

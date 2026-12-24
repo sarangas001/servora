@@ -73,6 +73,9 @@ export default function Login() {
       </form>
 
       <p className="auth-switch">
+        <Link to={`/forgot-password${params.get('next') ? `?next=${encodeURIComponent(params.get('next'))}` : ''}`}>Forgot your password?</Link>
+      </p>
+      <p className="auth-switch">
         New to Servora? <Link to={`/register${params.get('next') ? `?next=${encodeURIComponent(params.get('next'))}` : ''}`}>Create an account</Link>
       </p>
     </motion.div>

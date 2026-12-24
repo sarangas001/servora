@@ -7,10 +7,11 @@ export const auth = {
   login: (email, password) =>
     request('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
   logout: () => request('/api/auth/logout'),
+  /** Sets a new password for a signed-out user. The server doesn't verify who is asking yet. */
+  forgotPassword: (email, newPassword) =>
+    request('/api/auth/forget-pass', { method: 'POST', body: { email, newPassword }, auth: false }),
   /** Changes the signed-in user's password; the server checks both fields match. */
   changePassword: (newPassword, confirmPassword) =>
-    request('/api/auth/forget-pass', { method: 'POST', body: { newPassword, confirmPassword } }),
-  resetPassword: (newPassword, confirmPassword) =>
     request('/api/auth/reset-pass', { method: 'POST', body: { newPassword, confirmPassword } }),
 }
 

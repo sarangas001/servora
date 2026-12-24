@@ -20,6 +20,7 @@ export default function Settings() {
   const changePassword = async (e) => {
     e.preventDefault()
     if (pw.next.length < 6) return setPwErr('Use at least 6 characters.')
+    if (pw.next.length > 72) return setPwErr('Use 72 characters or fewer.')
     if (pw.next !== pw.confirm) return setPwErr("The passwords don't match.")
     setPwBusy(true)
     setPwErr(null)
