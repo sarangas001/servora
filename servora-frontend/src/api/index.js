@@ -6,7 +6,7 @@ export const auth = {
   register: (dto) => request('/api/auth/register', { method: 'POST', body: dto, auth: false }),
   login: (email, password) =>
     request('/api/auth/login', { method: 'POST', body: { email, password }, auth: false }),
-  logout: () => request('/api/auth/logout'),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
   /** Sets a new password for a signed-out user. The server doesn't verify who is asking yet. */
   forgotPassword: (email, newPassword) =>
     request('/api/auth/forget-pass', { method: 'POST', body: { email, newPassword }, auth: false }),

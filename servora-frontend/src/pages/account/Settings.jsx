@@ -26,8 +26,10 @@ export default function Settings() {
     setPwErr(null)
     try {
       await api.auth.changePassword(pw.next, pw.confirm)
-      setPw({ next: '', confirm: '' })
-      toast.success('Password changed', 'Use it the next time you sign in.')
+      // The server cancels every token on a password change, including this one.
+      signOutLocal()
+      toast.success('Password changed', 'Sign in with your new password.')
+      navigate('/login')
     } catch (err) {
       setPwErr(errorMessage(err))
     } finally {
