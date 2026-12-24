@@ -16,14 +16,14 @@ import java.util.Locale;
 public class UserMapper {
     public User toUser(UserRegisterRequestDto u, String password, Status status, LocalDate created_at, String userRole)
     {
-        return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(userRole), status, toLocalDate(u.dateOfBirth()), created_at );
+        return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(userRole), status, u.dateOfBirth(), created_at );
     }
 
     public User toUser(User user, GetUserResponseDto u)
     {
         user.setFirstName(u.firstName());
         user.setLastName(u.lastName());
-        user.setEmail(u.email());
+        user.setEmail(u.email() == null ? null : u.email().trim().toLowerCase(Locale.ROOT));
         user.setPhoneNumber(u.phoneNumber());
         user.setDateOfBirth(u.dateOfBirth());
         return user;
@@ -39,17 +39,11 @@ public class UserMapper {
         return new GetUserResponseDto(user.getId(), user.getFirstName(), user.getLastName(),user.getEmail(), user.getPhoneNumber(), user.getUserRole(), user.getProfileImageName(), user.getDateOfBirth(),user.getProfileImageType(), user.getProfileData(),user.getStatus());
     }
 
-    private LocalDate toLocalDate(String date)
-    {
-        return LocalDate.parse(date);
-    }
     private UserRole toUserRole(String role)
     {
         role = role.toLowerCase();
         return switch (role) {
             case "business" -> UserRole.BUSINESS;
-            case "admin" -> UserRole.ADMIN;
-            case "employee" -> UserRole.EMPLOYEE;
             default -> UserRole.CUSTOMER;
         };
     }

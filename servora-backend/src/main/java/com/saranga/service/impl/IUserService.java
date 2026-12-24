@@ -7,7 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 public interface IUserService {
     UserResponseDto createUser(UserRegisterRequestDto user);
     String login(LoginRequestDto loginUser);
-    String forgetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
+    String forgetPassword(ForgetPasswordRequestDto forgetPasswordRequestDto);
     String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
     GetUserResponseDto getUser(Integer id);
     GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image);

@@ -11,6 +11,11 @@ public class UserException extends RuntimeException
         this.status = status;
     }
 
+    public static UserException userNotFound(String message)
+    {
+        return new UserException(HttpStatus.NOT_FOUND, message);
+    }
+
     public static UserException passwordNotMatched(String message)
     {
       return new UserException(HttpStatus.NOT_FOUND, message);

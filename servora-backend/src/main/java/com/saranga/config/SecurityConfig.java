@@ -46,7 +46,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(
                         auth -> auth
                                 // public
-                                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                                .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/forget-pass").permitAll()
                                 .requestMatchers("/error", "/actuator/health").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/public/**","/api/service/get-all", "/api/category/get-all", "/api/business/{id}", "/api/business/{id}/services","/api/branch/{id}/services").permitAll()
 
