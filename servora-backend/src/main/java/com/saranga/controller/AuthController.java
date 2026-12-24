@@ -1,7 +1,10 @@
 package com.saranga.controller;
 
 import com.saranga.dto.usersDto.*;
+import com.saranga.service.JWTService;
+import com.saranga.service.TokenDenylist;
 import com.saranga.service.impl.IUserService;
+import io.jsonwebtoken.Claims;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -15,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final IUserService service;
+    private final TokenDenylist tokenDenylist;
 
-    public AuthController(IUserService service) {
+    public AuthController(IUserService service, TokenDenylist tokenDenylist) {
         this.service = service;
+        this.tokenDenylist = tokenDenylist;
     }
 
     @PostMapping("/register")
@@ -34,11 +39,19 @@ public class AuthController {
         return new ResponseEntity<>(service.login(login), HttpStatus.ACCEPTED);
     }
 
-    @GetMapping("/logout")
+    @PostMapping("/logout")
     @Operation(summary = "Users logout", description = "Logged users logout this system")
-    public ResponseEntity<String> logout()
+    public ResponseEntity<String> logout(@RequestAttribute(name = JWTService.CLAIMS_ATTRIBUTE, required = false)Claims claims)
     {
+        if (claims != null) tokenDenylist.revoke(claims);
         return new ResponseEntity<>("logout", HttpStatus.OK);
+    }
+
+    @PostMapping("/logout-all")
+    @Operation(summary = "Logout everywhere", description = "Sign the user out on all devices")
+    public ResponseEntity<String> logoutAll()
+    {
+        return new ResponseEntity<>(service.logoutAll(), HttpStatus.OK);
     }
 
     @PostMapping("/forget-pass")

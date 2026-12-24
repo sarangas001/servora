@@ -39,6 +39,9 @@ public class UserService implements IUserService {
     @Autowired
     private JWTService jwtService;
 
+    @Autowired
+    private TokenVersionService tokenVersions;
+
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
 
@@ -67,7 +70,7 @@ public class UserService implements IUserService {
 
         if (user.getStatus() == Status.INACTIVE) throw UserException.inactiveUserException("Your account is Inactive, Please request the active account");
 
-        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUserRole());
+        return jwtService.generateToken(user.getId(), user.getEmail(), user.getUserRole(), user.getTokenVersion());
     }
 
     @Override
@@ -76,7 +79,7 @@ public class UserService implements IUserService {
         String newHashedPassword = encoder.encode(forgetPasswordRequestDto.newPassword());
 
         user.setPassword(newHashedPassword);
-        repo.save(user);
+        saveAndSignOutEverywhere(user);
         return "Successfully Changed password";
     }
 
@@ -88,7 +91,7 @@ public class UserService implements IUserService {
         User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
 
         user.setPassword(encoder.encode(dto.newPassword()));
-        repo.save(user);
+        saveAndSignOutEverywhere(user);
         return "Successfully Changed password";
     }
 
@@ -150,6 +153,21 @@ public class UserService implements IUserService {
         user.setStatus(Status.INACTIVE);
         repo.save(user);
         return "Successfully, Inactive your account ";
+    }
+
+    @Override
+    public String logoutAll() {
+        Integer id = UserUtils.getUser().getId();
+        User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
+        saveAndSignOutEverywhere(user);
+        return "Signed out on all devices";
+    }
+
+
+    private void saveAndSignOutEverywhere(User user) {
+        user.setTokenVersion(user.getTokenVersion() + 1);
+        repo.save(user);                    // 1. save first
+        tokenVersions.clear(user.getId());  // 2. then clear the cache
     }
 
 }

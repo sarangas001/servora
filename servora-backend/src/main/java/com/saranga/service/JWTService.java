@@ -11,11 +11,14 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 public class JWTService {
     public static final String CLAIM_USER_ID = "uid";
     public static final String CLAIM_ROLE = "role";
+    public static final String CLAIMS_ATTRIBUTE = "jwtClaims";
+    public static final String CLAIM_VERSION = "ver";
 
     private static final long VALIDITY_MS = 1000L * 60 * 30;
 
@@ -30,12 +33,14 @@ public class JWTService {
      * without a database lookup. Trade-off: a role change or deleted account takes
      * effect when the token expires (at most 30 minutes).
      */
-    public String generateToken(Integer userId, String email, UserRole role) {
+    public String generateToken(Integer userId, String email, UserRole role,int tokenVersion) {
         long now = System.currentTimeMillis();
         return Jwts.builder()
+                .id(UUID.randomUUID().toString())
                 .subject(email)
                 .claim(CLAIM_USER_ID, userId)
                 .claim(CLAIM_ROLE, (role != null ? role : UserRole.CUSTOMER).name())
+                .claim(CLAIM_VERSION, tokenVersion)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + VALIDITY_MS))
                 .signWith(key)

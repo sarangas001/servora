@@ -19,7 +19,7 @@ public class JsonAuthHandlers {
     public static AuthenticationEntryPoint unauthorized()
     {
         return ((request, response, authException) ->
-                write(response, HttpStatus.FORBIDDEN, "You don't have permission to do that")
+                write(response, HttpStatus.UNAUTHORIZED, "Sign in to continue.")
                 );
     }
 

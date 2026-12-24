@@ -39,6 +39,8 @@ public class User {
     private LocalDate dateOfBirth;
     @JsonFormat(shape = JsonFormat.Shape.STRING , pattern = "dd-MM-yyyy")
     private LocalDate created_at;
+    @Column(nullable = false)
+    private int tokenVersion;
 
     public User(String firstName, String lastName, String email, String password, String phoneNumber, UserRole userRole, Status status, LocalDate dateOfBirth, LocalDate created_at) {
         this.firstName = firstName;

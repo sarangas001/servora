@@ -5,6 +5,8 @@ import com.saranga.enums.UserRole;
 import com.saranga.security.JsonAuthHandlers;
 import com.saranga.service.JWTService;
 import com.saranga.service.MyUserDetailsService;
+import com.saranga.service.TokenDenylist;
+import com.saranga.service.TokenVersionService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
@@ -33,6 +35,12 @@ public class JWTFilter extends OncePerRequestFilter {
     @Autowired
     private ApplicationContext context;
 
+    @Autowired
+    private TokenDenylist tokenDenylist;
+
+    @Autowired
+    private TokenVersionService tokenVersions;
+
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
@@ -49,6 +57,21 @@ public class JWTFilter extends OncePerRequestFilter {
         }catch (JwtException | IllegalArgumentException e)
         {
             JsonAuthHandlers.write(response, HttpStatus.UNAUTHORIZED, "Your session has expired. Sign in again.");
+            return;
+        }
+
+        if (tokenDenylist.isRevoked(claims))
+        {
+            JsonAuthHandlers.write(response, HttpStatus.UNAUTHORIZED, "You've been signed out. Sign in again.");
+            return;
+        }
+        request.setAttribute(JWTService.CLAIMS_ATTRIBUTE, claims);
+
+        Object uid = claims.get(JWTService.CLAIM_USER_ID);
+        Object ver = claims.get(JWTService.CLAIM_VERSION);
+        if (!(uid instanceof Number u) || !(ver instanceof Number v)
+                || !tokenVersions.isCurrent(u.intValue(), v.intValue())) {
+            JsonAuthHandlers.write(response, HttpStatus.UNAUTHORIZED, "You've been signed out. Sign in again.");
             return;
         }
 

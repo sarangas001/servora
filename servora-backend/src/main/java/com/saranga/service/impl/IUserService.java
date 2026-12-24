@@ -14,4 +14,5 @@ public interface IUserService {
     GetUserResponseDto updateUser(GetUserResponseDto user);
     String activeTheUser(Integer id);
     String inActiveTheUser(Integer id);
+    String logoutAll();
 }
