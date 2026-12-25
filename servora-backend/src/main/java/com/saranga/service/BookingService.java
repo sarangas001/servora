@@ -26,21 +26,17 @@ import java.util.stream.Collectors;
 public class BookingService implements IBookingService {
     private final IBookingRepo repo;
     private final IBusinessRepo businessRepo;
-    private final IUserRepo userRepo;
     private final IBranchRepo branchRepo;
     private final IServiceRepo serviceRepo;
-    private final IBookingItemRepo bookingItemRepo;
 
     private final BookingMapper mapper;
     private final PageResponseMapper<BookingResponseDto> pageResponseMapper;
 
-    public BookingService(IBookingRepo repo, IBusinessRepo businessRepo, IUserRepo userRepo, IBranchRepo branchRepo, IServiceRepo serviceRepo, IBookingItemRepo bookingItemRepo, BookingMapper mapper, PageResponseMapper<BookingResponseDto> pageResponseMapper) {
+    public BookingService(IBookingRepo repo, IBusinessRepo businessRepo, IBranchRepo branchRepo, IServiceRepo serviceRepo, BookingMapper mapper, PageResponseMapper<BookingResponseDto> pageResponseMapper) {
         this.repo = repo;
         this.businessRepo = businessRepo;
-        this.userRepo = userRepo;
         this.branchRepo = branchRepo;
         this.serviceRepo = serviceRepo;
-        this.bookingItemRepo = bookingItemRepo;
         this.mapper = mapper;
         this.pageResponseMapper = pageResponseMapper;
     }

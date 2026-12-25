@@ -2,6 +2,8 @@ package com.saranga.service;
 
 import com.saranga.Utils.UserUtils;
 import com.saranga.dto.PageResponseDto;
+import com.saranga.dto.businessDtos.BusinessAllDetailsDto;
+import com.saranga.dto.businessDtos.BusinessDetailsDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessSummaryDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
@@ -19,10 +21,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.Set;
 
 @Service
 public class BusinessService implements IBusinessService {
@@ -51,37 +58,6 @@ public class BusinessService implements IBusinessService {
         business.setCreatedAt(LocalDateTime.now());
         repo.save(business);
         return "Successfully, Added the business";
-    }
-
-    @Override
-    public PageResponseDto<BusinessSummaryDto> getMyAllBusiness(String status, Integer pageNo, Integer size) {
-
-        User user = UserUtils.getUser();
-
-        Sort sort = Sort.by(status.equalsIgnoreCase("asc") ? Sort.Direction.ASC : Sort.Direction.DESC, "id", "name", "description", "status", "address", "createdAt");
-        PageRequest pageable = PageRequest.of(pageNo, size, sort);
-
-        Page<BusinessSummaryDto> page = repo.findByUser(user, pageable);
-        List<BusinessSummaryDto> content = page.getContent();
-
-        page.getTotalPages();
-
-        return pageMapper.toPageResponse(content, (int) page.getTotalElements(), page.getTotalPages());
-    }
-
-    @Override
-    public BusinessDto getBusinessDetails(Integer id) {
-        Business business = repo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
-        return mapper.toBusinessDto(business);
-    }
-
-    @Override
-    public BusinessDto updateBusinessDetails(Integer id, BusinessDto businessDto) {
-        Optional<Business> optional = repo.findById(id);
-        Business business = optional.get();
-        Business mapperBusiness = mapper.toBusiness(business, businessDto);
-        Business saved = repo.save(mapperBusiness);
-        return mapper.toBusinessDto(saved);
     }
 
     @Override
@@ -123,4 +99,76 @@ public class BusinessService implements IBusinessService {
         List<Business> list = repo.findAll();
         return list.stream().map(mapper::toBusinessDto).toList();
     }
+
+
+
+    @Override
+    public PageResponseDto<BusinessSummaryDto> getActiveAllBusiness(Integer pageNo, Integer size) {
+
+        PageRequest pageable = PageRequest.of(pageNo, size);
+
+        Page<BusinessSummaryDto> page = repo.findByStatus(Status.ACTIVE, pageable);
+        List<BusinessSummaryDto> content = page.getContent();
+
+        page.getTotalPages();
+
+        return pageMapper.toPageResponse(content, (int) page.getTotalElements(), page.getTotalPages());
+    }
+
+    @Override
+    public BusinessDetailsDto getActiveBusinessDetails(Integer id) {
+        return repo.fetchByIdToBusinessDetailsDto(id, Status.ACTIVE).orElseThrow(() -> BusinessException.notFoundException("Business not found or not active " + id));
+    }
+
+    @Override
+    public BusinessAllDetailsDto getOwnBusinessDetails(Integer id) {
+        List<ServiceResponseDto> list = serviceRepo.fetchServiceResponseById(id);
+        BusinessAllDetailsDto business = repo.fetchOwnBusinessById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found or not active " + id));
+        business.setServiceResponseDto(list);
+        return business;
+    }
+
+    @Override
+    public List<BusinessSummaryDto> getAllOwnBusinessDetails() {
+        Integer id = UserUtils.getUser().getId();
+        return repo.fetchOwnAllBusinessByUserId(id);
+    }
+
+    @Override
+    @Transactional
+    public BusinessAllDetailsDto updateBusinessDetails(Integer id, BusinessAllDetailsDto businessDto) {
+
+        //Get business
+        Business business = repo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found"));
+        if (business.getUser() == null
+                || !business.getUser().getId().equals(UserUtils.getUser().getId())) {
+            throw BusinessException.notFoundException("Business not found");
+        }
+
+        // 1. Update Business fields
+        repo.updateBusinessDetails(id, businessDto);
+
+        // 2. Extract unique service IDs
+        Set<Integer> newList = businessDto.getServiceResponseDto() == null
+                ? Collections.emptySet()
+                : businessDto.getServiceResponseDto().stream()
+                .map(ServiceResponseDto::id).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        // 3. Remove deselected services (passes dummy list [-1] when empty to avoid SQL syntax error on IN ())
+        boolean hasIds = !newList.isEmpty();
+        serviceRepo.deleteRemovedServices(id, hasIds ? newList : List.of(-1), hasIds );
+
+        // 4. Add newly selected services without duplicates
+        if (hasIds) {
+            serviceRepo.addNewServices(id, newList);
+        }
+
+        List<ServiceResponseDto> list = serviceRepo.fetchServiceResponseById(id);
+        BusinessAllDetailsDto business1 = repo.fetchOwnBusinessById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found or not active " + id));
+        business1.setServiceResponseDto(list);
+        return business1;
+
+    }
+
 }

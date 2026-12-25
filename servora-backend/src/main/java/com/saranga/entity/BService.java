@@ -27,6 +27,7 @@ public class BService {
 
     @ManyToMany
     private List<Business> businessList;
+
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceCategory serviceCategory;
 

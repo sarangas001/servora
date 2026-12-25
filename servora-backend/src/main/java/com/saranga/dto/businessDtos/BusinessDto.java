@@ -1,10 +1,17 @@
 package com.saranga.dto.businessDtos;
 
 
-import com.saranga.enums.Status;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record BusinessDto(
-        Integer id,String name, String description, String email, String address,
-        String phoneNumber, String status
+        @NotBlank Integer id,
+        @NotBlank String name,
+        @NotBlank String description,
+        @NotBlank @Email String email,
+        @NotBlank String address,
+        @Size(min = 10, max = 11, message = "must be 10 numbers") @NotBlank String phoneNumber,
+        @NotBlank String status
 ) {
 }

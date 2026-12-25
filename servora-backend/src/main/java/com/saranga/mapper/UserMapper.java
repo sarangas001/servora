@@ -1,8 +1,6 @@
 package com.saranga.mapper;
 
-import com.saranga.dto.usersDto.GetUserResponseDto;
-import com.saranga.dto.usersDto.UserRegisterRequestDto;
-import com.saranga.dto.usersDto.UserResponseDto;
+import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
 import com.saranga.enums.UserRole;
@@ -19,7 +17,7 @@ public class UserMapper {
         return new User(u.firstName(), u.lastName(), u.email(), password, u.phoneNumber(), toUserRole(userRole), status, u.dateOfBirth(), created_at );
     }
 
-    public User toUser(User user, GetUserResponseDto u)
+    public User toUser(User user, UpdateUserDetailsDto u)
     {
         user.setFirstName(u.firstName());
         user.setLastName(u.lastName());
@@ -37,6 +35,11 @@ public class UserMapper {
     public GetUserResponseDto toGetUserResponse(User user)
     {
         return new GetUserResponseDto(user.getId(), user.getFirstName(), user.getLastName(),user.getEmail(), user.getPhoneNumber(), user.getUserRole(), user.getProfileImageName(), user.getDateOfBirth(),user.getProfileImageType(), user.getProfileData(),user.getStatus());
+    }
+
+    public ProfileImageResponseDto toProfileImageResponse(User user)
+    {
+        return new ProfileImageResponseDto(user.getProfileImageName(),user.getProfileImageType(), user.getProfileData());
     }
 
     private UserRole toUserRole(String role)

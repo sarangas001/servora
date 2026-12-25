@@ -4,6 +4,7 @@ import com.saranga.dto.bookingDtos.BookingRequestDto;
 import com.saranga.dto.bookingDtos.BookingResponseDto;
 import com.saranga.dto.bookingDtos.RescheduleBookingRequestDto;
 import com.saranga.service.impl.IBookingService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,8 +19,10 @@ public class BookingController {
     }
 
     @PostMapping("/add")
+    @Operation(summary = "Create a booking", description = "Create a booking , business need to accept the booking")
     public ResponseEntity<BookingResponseDto> createBooking(@RequestBody BookingRequestDto bookingDto)
     {
+        // public give what he/she is like service and click the booking
         return new ResponseEntity<>(service.createBooking(bookingDto), HttpStatus.CREATED);
     }
 
