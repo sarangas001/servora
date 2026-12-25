@@ -59,10 +59,13 @@ public class SecurityConfig {
                                         "/api/business/{id}/services"
                                         ,"/api/branch/{id}/services").permitAll()
 
-                                // Customer, Business, ADMIN
+                                // CUSTOMER, BUSINESS, ADMIN
                                 .requestMatchers("/api/users/me/{id}", "/api/users/profile/{id}", "/api/users/me").hasAnyRole("CUSTOMER", "BUSINESS", "ADMIN")
 
-                                // Customer
+                                // BUSINESS, ADMIN
+                                .requestMatchers("/api/business/{id}/branch", "/api/business/{id}/{status}").hasAnyRole("BUSINESS", "ADMIN")
+
+                                // CUSTOMER
                                 .requestMatchers(HttpMethod.GET, "/api/users/bookings").hasRole("CUSTOMER")
                                 .requestMatchers(HttpMethod.POST, "/api/bookings/**").hasRole("CUSTOMER")
                                 .requestMatchers(HttpMethod.PUT, "/api/bookings/**").hasRole("CUSTOMER")
@@ -70,8 +73,8 @@ public class SecurityConfig {
                                 //ADMIN
                                 .requestMatchers("/api/users/admin/**","/api/service/admin/**", "/api/category/admin/**").hasRole("ADMIN")
 
-                                // Business
-                                .requestMatchers("/api/business/add", "/api/service/**").hasRole("BUSINESS")
+                                // BUSINESS
+                                .requestMatchers("/api/business/own/**", "/api/business/{id}/services", "/api/business/branch", "/api/business/update/branch").hasRole("BUSINESS")
                                 .requestMatchers(HttpMethod.PATCH, "/api/bookings/**").hasRole("BUSINESS")
                                 .requestMatchers(HttpMethod.PUT, "/api/bookings/**").hasRole("BUSINESS")
 

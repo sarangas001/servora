@@ -7,6 +7,7 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
+import com.saranga.exception.BusinessException;
 import com.saranga.mapper.BranchMapper;
 import com.saranga.mapper.ServiceMapper;
 import com.saranga.repo.IBranchRepo;
@@ -40,7 +41,7 @@ public class BranchService implements IBranchService {
 
     @Override
     public BranchDto createBranch(BranchDto branchDto) {
-        Business business = businessRepo.findById(branchDto.businessId()).get();
+        Business business = businessRepo.findById(branchDto.businessId()).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + branchDto.businessId()));
         List<BService> serviceList = serviceRepo.findAllById(branchDto.serviceIds());
         Branch branch = mapper.toBranch(branchDto, business, serviceList);
         Branch savedBranch = repo.save(branch);
@@ -50,7 +51,7 @@ public class BranchService implements IBranchService {
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<BranchDto> getAllBranches(Integer id, Integer pageNo, Integer size) {
-        Business business = businessRepo.findById(id).get();
+        Business business = businessRepo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
         PageRequest pageable = PageRequest.of(pageNo, size);
         Page<Branch> branchPage = repo.findByBusiness(business, pageable);
         List<BranchDto> list = branchPage.getContent()

@@ -81,7 +81,7 @@ public class BusinessService implements IBusinessService {
 
     @Override
     public String addBusinessList(Integer id, List<Integer> services) {
-        Business business = repo.findById(id).get();
+        Business business = repo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
         List<BService> list = serviceRepo.findAllById(services);
         for (BService s : list)
         {

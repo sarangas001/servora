@@ -77,16 +77,8 @@ public class BusinessController {
         return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.OK);
     }
 
-    @PatchMapping("/{id}/{status}")
-    public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
-    {
-        return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);
-    }
-
-    // -------------------------------------------------
-
-    // Get services against to the business
     @PostMapping("/{id}/services")
+    @Operation(summary = "Only Businessman can added services", description = "Only Businessman can added services")
     public ResponseEntity<String> addService(@PathVariable("id") Integer id,@RequestBody List<Integer> services)
     {
         return new ResponseEntity<>(service.addBusinessList(id, services) , HttpStatus.OK);
@@ -94,21 +86,32 @@ public class BusinessController {
 
     // Branches
     @PostMapping("/branch")
+    @Operation(summary = "Only Businessman can create branch and added to  business", description = "Only Businessman can create branch and added to  business")
     public ResponseEntity<BranchDto> createBranch(@RequestBody BranchDto branchDto)
     {
         return new ResponseEntity<>(branchService.createBranch(branchDto), HttpStatus.CREATED);
     }
-
-    @GetMapping("/{id}/branch")
-    public ResponseEntity<PageResponseDto<BranchDto>> createBranch(@PathVariable("id") Integer id, @RequestParam("pageNo")Integer pageNo, @RequestParam("size") Integer size)
-    {
-        return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.CREATED);
-    }
-
     @PutMapping("/update/branch")
+    @Operation(summary = "Only Businessman can update branch", description = "Only Businessman can update branch")
     public ResponseEntity<BranchDto> updateBranch(@RequestBody BranchDto branchDto)
     {
         return new ResponseEntity<>(branchService.updateBranch(branchDto), HttpStatus.CREATED);
+    }
+
+    // <----------------> BUSINESS & ADMIN <--------------------->
+
+    @GetMapping("/{id}/branch")
+    @Operation(summary = "Only Businessman and admin can get All the branches", description = "Only Businessman can get All the branches")
+    public ResponseEntity<PageResponseDto<BranchDto>> getAllBranch(@PathVariable("id") Integer id, @RequestParam("pageNo")Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.OK);
+    }
+
+    @PatchMapping("/{id}/{status}")
+    @Operation(summary = "Only Businessman and can update Status business", description = "Only Businessman and can update Status business")
+    public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
+    {
+        return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);
     }
 
 }
