@@ -3,7 +3,6 @@ import { motion } from 'motion/react'
 import { Pencil, Plus, Shapes, Trash2 } from 'lucide-react'
 import * as api from '../../api'
 import { errorMessage } from '../../api/client'
-import { invalidate } from '../../api/discovery'
 import { CategoryForm } from '../../components/forms'
 import { Button, ConfirmDialog, Empty, ErrorState, Modal, Page, Skeleton } from '../../components/ui'
 import { stagger } from '../../lib/motion'
@@ -18,7 +17,7 @@ export default function Categories() {
   const [busy, setBusy] = useState(false)
 
   const categories = useAsync(() => api.category.all(), [])
-  const services = useAsync(() => api.service.all(), [])
+  const services = useAsync(() => api.service.adminAll(), [])
 
   const counts = useMemo(() => {
     const m = {}
@@ -38,7 +37,6 @@ export default function Categories() {
       toast.success('Category updated', dto.name)
     }
     setEditing(null)
-    invalidate('services')
     categories.reload()
   }
 
@@ -62,11 +60,11 @@ export default function Categories() {
     <Page>
       <header className="page-head">
         <div>
-          <p className="label page-head__eyebrow">Studio · Categories</p>
+          <p className="label page-head__eyebrow">Admin · Categories</p>
           <h1 className="page-head__title">
             Service <em>categories</em>
           </h1>
-          <p className="page-head__sub">Categories group your services and help customers filter on Explore.</p>
+          <p className="page-head__sub">Categories group services and help customers filter on Explore.</p>
         </div>
         <div className="page-head__actions">
           <Button variant="accent" icon={Plus} onClick={() => setEditing('new')}>
@@ -93,7 +91,7 @@ export default function Categories() {
             </Button>
           }
         >
-          Start broad — Hair, Skin, Wellness — and add more as your menu grows.
+          Start broad — Hair, Skin, Wellness — and add more as the catalogue grows.
         </Empty>
       ) : (
         <motion.div className="cat-grid" variants={stagger.container} initial="hidden" animate="show">

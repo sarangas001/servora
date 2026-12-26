@@ -5,7 +5,10 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import java.util.List;
 
 public record BranchServiceListDto(
-        Integer id, String name, List<ServiceResponseDto> serviceResponse,
+        Integer id,
+        String name,
+        List<ServiceResponseDto> serviceResponse,
         Integer totalServices
 ) {
+
 }

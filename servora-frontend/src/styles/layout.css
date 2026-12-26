@@ -837,6 +837,9 @@
 }
 
 .ticket__ref {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+  text-align: right;
   font-size: 0.95rem;
   font-weight: 500;
   letter-spacing: 0.04em;

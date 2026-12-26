@@ -65,7 +65,6 @@ export function BusinessForm({ initial, onSubmit, onCancel, submitLabel = 'Save 
     email: initial?.email ?? '',
     phoneNumber: initial?.phoneNumber ?? '',
     address: initial?.address ?? '',
-    status: initial?.status ?? 'ACTIVE',
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -73,9 +72,14 @@ export function BusinessForm({ initial, onSubmit, onCancel, submitLabel = 'Save 
   const validate = (v) => {
     const e = {}
     if (!v.name.trim()) e.name = 'Give the business a name.'
-    if (v.email && !/^\S+@\S+\.\S+$/.test(v.email)) e.email = 'Enter a valid email address.'
+    if (!v.description.trim()) e.description = 'Describe the business.'
+    if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) e.email = 'Enter a valid email address.'
+    if (!v.phoneNumber.trim()) e.phoneNumber = 'Enter a phone number.'
+    if (!v.address.trim()) e.address = 'Enter an address.'
     return e
   }
+
+  const submit = (v) => onSubmit(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, x.trim()])))
 
   return (
     <form
@@ -83,28 +87,22 @@ export function BusinessForm({ initial, onSubmit, onCancel, submitLabel = 'Save 
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        runSubmit({ validate, values, setErrors, setBusy, setError, onSubmit })
+        runSubmit({ validate, values, setErrors, setBusy, setError, onSubmit: submit })
       }}
     >
       <Input label="Business name" placeholder="e.g. Lumen Studio" value={values.name} onChange={set('name')} error={errors.name} />
       <Textarea
         label="Description"
-        optional
         placeholder="What you do, in a sentence or two."
         value={values.description}
         onChange={set('description')}
+        error={errors.description}
       />
       <div className="form-grid form-grid--2">
-        <Input label="Email" type="email" optional value={values.email} onChange={set('email')} error={errors.email} />
-        <Input label="Phone" type="tel" optional value={values.phoneNumber} onChange={set('phoneNumber')} />
+        <Input label="Email" type="email" value={values.email} onChange={set('email')} error={errors.email} />
+        <Input label="Phone" type="tel" value={values.phoneNumber} onChange={set('phoneNumber')} error={errors.phoneNumber} />
       </div>
-      <Input label="Address" optional value={values.address} onChange={set('address')} />
-      <StatusRow
-        label="Taking bookings"
-        help="Paused businesses stay listed but show as not taking bookings."
-        value={values.status}
-        onChange={set('status')}
-      />
+      <Input label="Address" value={values.address} onChange={set('address')} error={errors.address} />
       <FormError error={error} />
       <Actions onCancel={onCancel} busy={busy} label={submitLabel} />
     </form>
@@ -233,7 +231,7 @@ export function CategoryForm({ initial, onSubmit, onCancel, submitLabel = 'Save 
 
 /* ── Service picker ────────────────────────────────── */
 
-export function ServicePicker({ services = [], value = [], onChange, disabledIds = [] }) {
+export function ServicePicker({ services = [], value = [], onChange }) {
   const [q, setQ] = useState('')
   const shown = useMemo(() => {
     const n = q.trim().toLowerCase()
@@ -242,7 +240,7 @@ export function ServicePicker({ services = [], value = [], onChange, disabledIds
   const toggle = (id) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id])
 
   if (!services.length) {
-    return <p className="alert alert--info">No services in the catalogue yet. Create services first, then add them here.</p>
+    return <p className="alert alert--info">No services in the catalogue yet. An admin adds services; then you can choose them here.</p>
   }
 
   return (
@@ -254,26 +252,21 @@ export function ServicePicker({ services = [], value = [], onChange, disabledIds
       </label>
       <ul className="picker__list">
         {shown.map((s) => {
-          const locked = disabledIds.includes(s.id)
-          const on = locked || value.includes(s.id)
+          const on = value.includes(s.id)
           return (
             <li key={s.id}>
               <button
                 type="button"
                 className={`picker__item ${on ? 'is-on' : ''}`}
-                onClick={() => !locked && toggle(s.id)}
+                onClick={() => toggle(s.id)}
                 aria-pressed={on}
-                disabled={locked}
               >
                 <span className="check" aria-hidden>
                   <Check />
                 </span>
                 <span className="picker__name">
                   {s.name}
-                  <span>
-                    {s.categoryName ?? 'Uncategorised'}
-                    {locked && ' · already added'}
-                  </span>
+                  <span>{s.categoryName ?? 'Uncategorised'}</span>
                 </span>
                 <span className="picker__meta mono">
                   <Clock aria-hidden /> {duration(s.duration)} · {money(s.price)}
@@ -298,7 +291,13 @@ export function BranchForm({ initial, services, onSubmit, onCancel, submitLabel 
   })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
-  const validate = (v) => (v.name.trim() ? {} : { name: 'Name the branch.' })
+  const validate = (v) => {
+    const e = {}
+    if (!v.name.trim()) e.name = 'Name the branch.'
+    if (!v.address.trim()) e.address = 'Enter an address.'
+    if (!v.phoneNumber.trim()) e.phoneNumber = 'Enter a phone number.'
+    return e
+  }
 
   return (
     <form
@@ -311,8 +310,8 @@ export function BranchForm({ initial, services, onSubmit, onCancel, submitLabel 
     >
       <Input label="Branch name" placeholder="e.g. Colombo 07" value={values.name} onChange={set('name')} error={errors.name} />
       <div className="form-grid form-grid--2">
-        <Input label="Address" optional value={values.address} onChange={set('address')} />
-        <Input label="Phone" type="tel" optional value={values.phoneNumber} onChange={set('phoneNumber')} />
+        <Input label="Address" value={values.address} onChange={set('address')} error={errors.address} />
+        <Input label="Phone" type="tel" value={values.phoneNumber} onChange={set('phoneNumber')} error={errors.phoneNumber} />
       </div>
       <div className="field">
         <span className="field__label">Services offered here</span>

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, Building2, Clock, Mail, MapPin, Phone, Search, SearchX, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Building2, Clock, Search, SearchX, Sparkles, UserRound } from 'lucide-react'
 import * as api from '../api'
 import { publicBusinesses } from '../api/discovery'
 import { Empty, ErrorState, Monogram, Page, Segmented, Skeleton, StatusBadge } from '../components/ui'
 import { stagger } from '../lib/motion'
-import { duration, isActive, money } from '../lib/format'
+import { duration, money } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 function BusinessCard({ b }) {
@@ -21,23 +21,13 @@ function BusinessCard({ b }) {
         </div>
         <h3 className="biz-card__name">{b.name}</h3>
         <p className="biz-card__desc">{b.description || 'No description yet.'}</p>
-        <div className="biz-card__meta">
-          {b.address && (
+        {b.user?.name && (
+          <div className="biz-card__meta">
             <span>
-              <MapPin aria-hidden /> {b.address}
+              <UserRound aria-hidden /> {b.user.name}
             </span>
-          )}
-          {b.phoneNumber && (
-            <span>
-              <Phone aria-hidden /> {b.phoneNumber}
-            </span>
-          )}
-          {!b.address && !b.phoneNumber && b.email && (
-            <span>
-              <Mail aria-hidden /> {b.email}
-            </span>
-          )}
-        </div>
+          </div>
+        )}
         {linked && (
           <span className="biz-card__go" aria-hidden>
             <ArrowUpRight />
@@ -83,7 +73,6 @@ const gridSkeleton = (
 export default function Explore() {
   const [tab, setTab] = useState('businesses')
   const [q, setQ] = useState('')
-  const [onlyOpen, setOnlyOpen] = useState(false)
   const [cat, setCat] = useState('all')
 
   const businesses = useAsync(() => publicBusinesses(), [])
@@ -94,12 +83,9 @@ export default function Explore() {
   const match = (...fields) => !needle || fields.some((f) => String(f ?? '').toLowerCase().includes(needle))
 
   const bizList = useMemo(
-    () =>
-      (businesses.data ?? []).filter(
-        (b) => match(b.name, b.description, b.address) && (!onlyOpen || isActive(b.status)),
-      ),
+    () => (businesses.data ?? []).filter((b) => match(b.name, b.description)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [businesses.data, needle, onlyOpen],
+    [businesses.data, needle],
   )
 
   const svcList = useMemo(
@@ -107,11 +93,10 @@ export default function Explore() {
       (services.data ?? []).filter(
         (s) =>
           match(s.name, s.description, s.categoryName) &&
-          (cat === 'all' || String(s.categoryId) === cat) &&
-          (!onlyOpen || isActive(s.status)),
+          (cat === 'all' || String(s.categoryId) === cat),
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [services.data, needle, cat, onlyOpen],
+    [services.data, needle, cat],
   )
 
   const counts = useMemo(() => {
@@ -142,7 +127,7 @@ export default function Explore() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder={tab === 'businesses' ? 'Search by name, area or what they do' : 'Search services'}
+              placeholder={tab === 'businesses' ? 'Search by name or what they do' : 'Search services'}
               aria-label="Search"
             />
             {q && (
@@ -163,9 +148,6 @@ export default function Explore() {
         </div>
 
         <div className="explore__filters">
-          <button className="chip" aria-pressed={onlyOpen} onClick={() => setOnlyOpen((v) => !v)}>
-            {tab === 'businesses' ? 'Open now' : 'Available only'}
-          </button>
           <AnimatePresence initial={false}>
             {tab === 'services' &&
               [{ id: 'all', name: 'All categories' }, ...(categories.data ?? [])].map((c) => (

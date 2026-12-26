@@ -1,23 +1,19 @@
 import { useMemo, useState } from 'react'
 import { motion } from 'motion/react'
-import { CalendarClock, CalendarX2, Compass, Ticket as TicketIcon, XCircle } from 'lucide-react'
+import { CalendarClock, CalendarX2, Compass, CreditCard, Ticket as TicketIcon } from 'lucide-react'
 import * as api from '../../api'
 import { errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
-import { Button, ConfirmDialog, Empty, ErrorState, FormError, Modal, Page, Pagination, Skeleton, Tabs } from '../../components/ui'
+import { Button, Empty, ErrorState, FormError, Modal, Page, Skeleton, Tabs } from '../../components/ui'
 import { stagger } from '../../lib/motion'
 import { useToast } from '../../components/Toast'
 import Ticket from '../../components/Ticket'
-import { DayStrip, Slots } from '../../components/Schedule'
-import { firstBookableDay } from '../../lib/schedule'
-import { date, fromMinutes, isoDate, money, time, toDate, toMinutes } from '../../lib/format'
+import { date, fromMinutes, isoDate, money, toDate } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 
-const PAGE_SIZE = 20
-
-/** Cancelled bookings, remembered on this device (the booking response has no status field). */
-function useCancelled(userId) {
-  const key = `servora.cancelled.${userId}`
+/** Bookings paid from this device: the booking list doesn't say whether a booking has been paid. */
+function usePaid(userId) {
+  const key = `servora.paid.${userId}`
   const [ids, setIds] = useState(() => {
     try {
       return new Set(JSON.parse(localStorage.getItem(key) ?? '[]'))
@@ -34,25 +30,21 @@ function useCancelled(userId) {
   return [ids, add]
 }
 
-function statusOf(b, cancelled) {
-  if (cancelled.has(b.id) || String(b.status ?? '').toUpperCase() === 'INACTIVE') return { label: 'Cancelled', tone: 'danger' }
-  return isPast(b) ? { label: 'Completed', tone: 'past' } : { label: 'Confirmed', tone: 'ok' }
+const STATUS = {
+  REQUESTED: { label: 'Requested', tone: 'muted' },
+  ACCEPTED: { label: 'Accepted', tone: 'ok' },
+  COMPLETED: { label: 'Completed', tone: 'past' },
 }
 
-function isPast(b) {
-  const d = toDate(b.date)
-  if (!d) return false
-  const end = toMinutes(b.endTime ?? b.startTime) ?? 0
-  d.setMinutes(end)
-  return d.getTime() < Date.now()
+function statusOf(b, paid) {
+  if (b.status === 'COMPLETED' && paid.has(b.id)) return { label: 'Paid', tone: 'ok' }
+  return STATUS[b.status] ?? { label: b.status ?? 'Unknown', tone: 'muted' }
 }
 
-function BookingRow({ b, status, onOpen, onReschedule, onCancel }) {
+function BookingRow({ b, status, onOpen, onPay }) {
   const d = toDate(b.date)
-  const total = (b.bookingItems ?? []).reduce((s, i) => s + (Number(i.price) || 0), 0)
-  const editable = status.tone === 'ok'
   return (
-    <motion.li variants={stagger.item} className={`bk-row ${status.tone === 'danger' ? 'is-cancelled' : ''}`}>
+    <motion.li variants={stagger.item} className="bk-row">
       <button type="button" className="bk-row__date" onClick={onOpen} aria-label={`Open pass ${b.reference}`}>
         <span className="bk-row__dow">{d ? d.toLocaleDateString(undefined, { weekday: 'short' }) : '—'}</span>
         <span className="bk-row__day serif">{d ? d.getDate() : '—'}</span>
@@ -64,79 +56,76 @@ function BookingRow({ b, status, onOpen, onReschedule, onCancel }) {
           <strong>{b.businessName}</strong>
           <span className={`ticket__status ticket__status--${status.tone}`}>{status.label}</span>
         </div>
-        <p className="bk-row__sub">
-          {b.branchName} · {time(b.startTime)}
-          {b.endTime && ` – ${time(b.endTime)}`}
-        </p>
-        <p className="bk-row__items">{(b.bookingItems ?? []).map((i) => i.serviceName).join(' · ') || 'No services'}</p>
+        <p className="bk-row__sub">{b.branchName}</p>
       </div>
 
       <div className="bk-row__side">
-        <span className="mono bk-row__price">{money(total)}</span>
-        <span className="mono bk-row__ref">{b.reference}</span>
+        <span className="mono bk-row__price">{money(b.totalPrice)}</span>
+        <span className="mono bk-row__ref" title={b.reference}>
+          {b.reference}
+        </span>
       </div>
 
       <div className="bk-row__actions">
         <Button size="sm" variant="light" icon={TicketIcon} onClick={onOpen}>
           Pass
         </Button>
-        {editable && (
-          <>
-            <Button size="sm" variant="ghost" icon={CalendarClock} onClick={onReschedule}>
-              Reschedule
-            </Button>
-            <Button size="sm" variant="ghost" icon={XCircle} onClick={onCancel} aria-label="Cancel booking" />
-          </>
+        {onPay && (
+          <Button size="sm" variant="accent" icon={CreditCard} onClick={onPay}>
+            Pay
+          </Button>
         )}
       </div>
     </motion.li>
   )
 }
 
-function RescheduleDialog({ booking, onClose, onDone }) {
-  const toast = useToast()
-  const start = toMinutes(booking?.startTime) ?? 0
-  const length = Math.max((toMinutes(booking?.endTime) ?? start) - start, 0)
-  const [day, setDay] = useState(() => {
-    const d = toDate(booking?.date)
-    return d && d.getTime() >= new Date().setHours(0, 0, 0, 0) ? isoDate(d) : firstBookableDay()
-  })
-  const [slot, setSlot] = useState(null)
+/** The list leaves out times and services, so the pass loads the full booking. */
+function Pass({ booking, status }) {
+  const res = useAsync(() => api.booking.get(booking.id), [booking.id])
+  if (res.loading) return <Skeleton h={420} r={20} />
+  if (res.error) return <ErrorState error={res.error} onRetry={res.reload} />
+  const items = (res.data.serviceList ?? []).map((s) => ({ id: s.id, serviceName: s.name, price: s.price }))
+  return <Ticket booking={{ ...res.data, bookingItems: items }} status={status} />
+}
+
+function PayDialog({ booking, onClose, onPaid }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
-  const save = async () => {
+  const pay = async () => {
     setBusy(true)
     setError(null)
+    const now = new Date()
     try {
-      await api.booking.reschedule({ id: booking.id, date: day, startTime: fromMinutes(slot) })
-      toast.success('Rescheduled', `${date(day, { weekday: 'short', day: 'numeric', month: 'short' })} at ${time(fromMinutes(slot))}`)
-      onDone({ ...booking, date: day, startTime: fromMinutes(slot), endTime: fromMinutes(slot + length) })
+      await api.booking.pay({
+        bookingId: booking.id,
+        amount: booking.totalPrice ?? 0,
+        status: 'ACTIVE',
+        paidAt: `${isoDate(now)}T${fromMinutes(now.getHours() * 60 + now.getMinutes())}`,
+      })
+      onPaid(booking)
     } catch (err) {
-      setError(errorMessage(err))
-    } finally {
+      // One payment per booking: a second one breaks a database rule, which the server reports as a 400.
+      setError(err?.status === 400 ? "The payment wasn't recorded. This booking may already be paid." : errorMessage(err))
       setBusy(false)
     }
   }
 
   return (
-    <Modal open={!!booking} onClose={onClose} title="Pick a new time" description={`${booking?.businessName} · ${booking?.reference}`} wide>
-      <div style={{ display: 'grid', gap: 20 }}>
-        <DayStrip
-          value={day}
-          onChange={(d) => {
-            setDay(d)
-            setSlot(null)
-          }}
-        />
-        <Slots dateIso={day} value={slot} onChange={setSlot} length={length} />
+    <Modal open onClose={onClose} title="Record your payment" description={`${booking.businessName} · ${booking.branchName}`}>
+      <div className="form-grid">
+        <p>
+          Total: <strong className="mono">{money(booking.totalPrice)}</strong>
+        </p>
+        <p className="muted">This marks the booking as paid in Servora. No card is charged here.</p>
         <FormError error={error} />
         <div className="form-actions">
           <Button variant="ghost" onClick={onClose}>
-            Never mind
+            Not now
           </Button>
-          <Button variant="accent" disabled={slot === null} loading={busy} onClick={save} arrow>
-            Move booking
+          <Button variant="accent" loading={busy} onClick={pay}>
+            Mark as paid
           </Button>
         </div>
       </div>
@@ -147,49 +136,30 @@ function RescheduleDialog({ booking, onClose, onDone }) {
 export default function MyBookings() {
   const { userId } = useAuth()
   const toast = useToast()
-  const [page, setPage] = useState(0)
-  const [tab, setTab] = useState('upcoming')
-  const [cancelled, markCancelled] = useCancelled(userId)
+  const [tab, setTab] = useState('open')
+  const [paid, markPaid] = usePaid(userId)
   const [viewing, setViewing] = useState(null)
-  const [moving, setMoving] = useState(null)
-  const [cancelling, setCancelling] = useState(null)
-  const [busy, setBusy] = useState(false)
+  const [paying, setPaying] = useState(null)
 
-  const res = useAsync(() => api.users.bookings({ pageNo: page, size: PAGE_SIZE }), [page])
+  const res = useAsync(() => api.booking.mine(), [])
 
-  const { upcoming, past } = useMemo(() => {
-    const all = res.data?.content ?? []
-    const up = []
-    const done = []
-    for (const b of all) {
-      const s = statusOf(b, cancelled)
-      if (s.tone === 'ok') up.push(b)
-      else done.push(b)
+  const { open, completed } = useMemo(() => {
+    const all = res.data ?? []
+    const byDate = (a, b) => String(a.date ?? '').localeCompare(String(b.date ?? '')) || a.id - b.id
+    return {
+      open: all.filter((b) => b.status !== 'COMPLETED').sort(byDate),
+      completed: all.filter((b) => b.status === 'COMPLETED').sort((a, b) => byDate(b, a)),
     }
-    const key = (b) => `${b.date ?? ''} ${String(b.startTime ?? '')}`
-    up.sort((a, b) => key(a).localeCompare(key(b)))
-    done.sort((a, b) => key(b).localeCompare(key(a)))
-    return { upcoming: up, past: done }
-  }, [res.data, cancelled])
+  }, [res.data])
 
-  const list = tab === 'upcoming' ? upcoming : past
-  const next = upcoming[0]
+  const list = tab === 'open' ? open : completed
+  const today = isoDate(new Date())
+  const next = open.find((b) => b.status === 'ACCEPTED' && b.date >= today)
 
-  const replace = (updated) =>
-    res.setData((d) => (d ? { ...d, content: d.content.map((x) => (x.id === updated.id ? updated : x)) } : d))
-
-  const cancel = async () => {
-    setBusy(true)
-    try {
-      await api.booking.setStatus(cancelling.id, 'inactive')
-      markCancelled(cancelling.id)
-      toast.success('Booking cancelled', cancelling.reference)
-      setCancelling(null)
-    } catch (err) {
-      toast.error("Couldn't cancel", errorMessage(err))
-    } finally {
-      setBusy(false)
-    }
+  const onPaid = (b) => {
+    markPaid(b.id)
+    setPaying(null)
+    toast.success('Payment recorded', b.businessName)
   }
 
   return (
@@ -202,7 +172,7 @@ export default function MyBookings() {
           </h1>
           <p className="page-head__sub">
             {next
-              ? `Next up: ${next.businessName}, ${date(next.date, { weekday: 'long', day: 'numeric', month: 'long' })} at ${time(next.startTime)}.`
+              ? `Next up: ${next.businessName}, ${date(next.date, { weekday: 'long', day: 'numeric', month: 'long' })}.`
               : 'Everything you book shows up here, with a pass for each visit.'}
           </p>
         </div>
@@ -217,8 +187,8 @@ export default function MyBookings() {
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: 'upcoming', label: 'Upcoming', count: res.data ? upcoming.length : undefined },
-          { value: 'past', label: 'Past & cancelled', count: res.data ? past.length : undefined },
+          { value: 'open', label: 'Requested & accepted', count: res.data ? open.length : undefined },
+          { value: 'completed', label: 'Completed', count: res.data ? completed.length : undefined },
         ]}
       />
 
@@ -235,17 +205,17 @@ export default function MyBookings() {
           <ErrorState error={res.error} onRetry={res.reload} />
         ) : list.length === 0 ? (
           <Empty
-            icon={tab === 'upcoming' ? CalendarClock : CalendarX2}
-            title={tab === 'upcoming' ? 'Nothing on the calendar' : 'No history yet'}
+            icon={tab === 'open' ? CalendarClock : CalendarX2}
+            title={tab === 'open' ? 'Nothing on the calendar' : 'No history yet'}
             action={
-              tab === 'upcoming' && (
+              tab === 'open' && (
                 <Button to="/explore" variant="outline" arrow>
                   Find a business
                 </Button>
               )
             }
           >
-            {tab === 'upcoming' ? 'When you book an appointment, its pass appears here.' : 'Finished and cancelled bookings collect here.'}
+            {tab === 'open' ? 'When you book an appointment, its pass appears here.' : 'Completed bookings collect here, ready to pay.'}
           </Empty>
         ) : (
           <motion.ul key={tab} className="bk-list" variants={stagger.container} initial="hidden" animate="show">
@@ -253,49 +223,24 @@ export default function MyBookings() {
               <BookingRow
                 key={b.id}
                 b={b}
-                status={statusOf(b, cancelled)}
+                status={statusOf(b, paid)}
                 onOpen={() => setViewing(b)}
-                onReschedule={() => setMoving(b)}
-                onCancel={() => setCancelling(b)}
+                onPay={b.status === 'COMPLETED' && !paid.has(b.id) ? () => setPaying(b) : undefined}
               />
             ))}
           </motion.ul>
         )}
-
-        <Pagination
-          page={page}
-          totalPages={res.data?.totalPages}
-          totalElements={res.data?.totalElements}
-          onChange={setPage}
-          noun="bookings"
-        />
       </div>
 
       <Modal open={!!viewing} onClose={() => setViewing(null)} title="Booking pass" description="Show this at the front desk.">
         {viewing && (
           <div className="pass-modal">
-            <Ticket booking={viewing} status={statusOf(viewing, cancelled)} />
+            <Pass booking={viewing} status={statusOf(viewing, paid)} />
           </div>
         )}
       </Modal>
 
-      {moving && <RescheduleDialog booking={moving} onClose={() => setMoving(null)} onDone={(b) => (replace(b), setMoving(null))} />}
-
-      <ConfirmDialog
-        open={!!cancelling}
-        onClose={() => setCancelling(null)}
-        onConfirm={cancel}
-        busy={busy}
-        title="Cancel this booking?"
-        confirmLabel="Cancel booking"
-      >
-        {cancelling && (
-          <>
-            {cancelling.businessName} on {date(cancelling.date, { weekday: 'long', day: 'numeric', month: 'long' })} at{' '}
-            {time(cancelling.startTime)}. The business will see it as cancelled.
-          </>
-        )}
-      </ConfirmDialog>
+      {paying && <PayDialog booking={paying} onClose={() => setPaying(null)} onPaid={onPaid} />}
     </Page>
   )
 }

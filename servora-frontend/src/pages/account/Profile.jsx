@@ -54,7 +54,7 @@ export default function Profile() {
         role: profile?.role,
         status: profile?.status,
       })
-      setProfile(updated)
+      setProfile((p) => ({ ...p, ...updated }))
       toast.success('Profile saved')
     } catch (err) {
       setError(errorMessage(err))
@@ -76,7 +76,7 @@ export default function Profile() {
     setUploading(true)
     try {
       const updated = await api.users.uploadImage(userId, file)
-      setProfile(updated)
+      setProfile((p) => ({ ...p, ...updated }))
       toast.success('Photo updated')
     } catch (err) {
       toast.error("Couldn't upload the photo", errorMessage(err))

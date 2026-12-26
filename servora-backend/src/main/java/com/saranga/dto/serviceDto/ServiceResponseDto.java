@@ -1,6 +1,5 @@
 package com.saranga.dto.serviceDto;
 
-import com.saranga.entity.ServiceCategory;
 import com.saranga.enums.Status;
 
 import java.time.LocalTime;

@@ -1,10 +1,16 @@
 package com.saranga.dto.businessDtos;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
-import com.saranga.enums.Status;
-
-public record BusinessDto(
-        Integer id,String name, String description, String email, String address,
-        String phoneNumber, String status
-) {
+public record BusinessDto
+        (
+                Integer id,
+                @NotBlank String name,
+                @NotBlank String description,
+                @NotBlank @Email String email,
+                @NotBlank String address,
+                @NotBlank String phoneNumber
+        )
+{
 }

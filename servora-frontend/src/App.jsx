@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import { GuestOnly, RequireAuth } from './auth/guards'
 import { ToastProvider } from './components/Toast'
@@ -14,14 +14,14 @@ import NotFound from './pages/NotFound'
 import MyBookings from './pages/account/MyBookings'
 import Profile from './pages/account/Profile'
 import Settings from './pages/account/Settings'
+import Categories from './pages/admin/Categories'
+import Services from './pages/admin/Services'
 import ForgotPassword from './pages/auth/ForgotPassword'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import BusinessManage from './pages/studio/BusinessManage'
 import Businesses from './pages/studio/Businesses'
-import Categories from './pages/studio/Categories'
 import Overview from './pages/studio/Overview'
-import Services from './pages/studio/Services'
 
 /** Scroll to the top on navigation, or to the #hash target when there is one. */
 function ScrollManager() {
@@ -49,7 +49,7 @@ export default function App() {
             <Route
               path="book/:businessId"
               element={
-                <RequireAuth>
+                <RequireAuth roles={['CUSTOMER']}>
                   <Book />
                 </RequireAuth>
               }
@@ -90,6 +90,9 @@ export default function App() {
               <Route index element={<Overview />} />
               <Route path="businesses" element={<Businesses />} />
               <Route path="businesses/:id" element={<BusinessManage />} />
+            </Route>
+            <Route path="admin" element={<RequireAuth roles={['ADMIN']} />}>
+              <Route index element={<Navigate to="services" replace />} />
               <Route path="services" element={<Services />} />
               <Route path="categories" element={<Categories />} />
             </Route>

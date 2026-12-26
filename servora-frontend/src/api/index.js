@@ -23,28 +23,27 @@ export const users = {
     form.append('image', file)
     return request(`/api/users/profile/${id}`, { method: 'POST', form })
   },
-  activate: (id) => request(`/api/users/active/${id}`, { method: 'PATCH' }),
+  activate: (id) => request(`/api/users/admin/active/${id}`, { method: 'PATCH' }),
   deactivate: (id) => request(`/api/users/in-active/${id}`, { method: 'DELETE' }),
-  bookings: ({ pageNo = 0, size = 10 } = {}) => request('/api/users/bookings', { params: { pageNo, size } }),
-}
-
-export const publicApi = {
-  businesses: () => request('/api/public/all-business', { auth: false }),
 }
 
 export const business = {
-  /** `sort` is sent as the `status` param, which the backend uses as the sort direction. */
-  mine: ({ sort = 'desc', pageNo = 0, size = 12 } = {}) =>
-    request('/api/business/me', { params: { status: sort, pageNo, size } }),
-  get: (id, opts = {}) => request(`/api/business/${id}`, { auth: false, ...opts }),
-  create: (dto) => request('/api/business/add', { method: 'POST', body: dto }),
-  update: (id, dto) => request(`/api/business/${id}`, { method: 'PUT', body: dto }),
+  /* Public: active businesses only */
+  all: ({ pageNo = 0, size = 100 } = {}) => request('/api/business/all', { params: { pageNo, size }, auth: false }),
+  /** One active business with its branches and their services. */
+  get: (id) => request(`/api/business/get/${id}`, { auth: false }),
+
+  /* Owner */
+  mine: () => request('/api/business/own/all'),
+  /** Answers 404 while the business is paused; `ownBusiness` in discovery.js handles that. */
+  getOwn: (id) => request(`/api/business/own/${id}`),
+  create: (dto) => request('/api/business/own/add', { method: 'POST', body: dto }),
+  /** Answers with a message, not the updated business. */
+  update: (id, dto) => request(`/api/business/own/${id}`, { method: 'PUT', body: dto }),
   setStatus: (id, status) => request(`/api/business/${id}/${status}`, { method: 'PATCH' }),
-  attachServices: (id, serviceIds) => request(`/api/business/${id}/services`, { method: 'POST', body: serviceIds }),
-  services: (id, { sort = 'asc', pageNo = 0, size = 50 } = {}) =>
-    request(`/api/business/${id}/services`, { params: { status: sort, pageNo, size }, auth: false }),
   branches: (id, { pageNo = 0, size = 50 } = {}) => request(`/api/business/${id}/branch`, { params: { pageNo, size } }),
-  createBranch: (dto) => request('/api/business/branch', { method: 'POST', body: dto }),
+  /** The server requires an `id` even for a new branch, then ignores it. */
+  createBranch: (dto) => request('/api/business/own/add/branch', { method: 'POST', body: { id: 0, ...dto } }),
   updateBranch: (dto) => request('/api/business/update/branch', { method: 'PUT', body: dto }),
 }
 
@@ -54,24 +53,29 @@ export const branch = {
 }
 
 export const service = {
+  /** Active services, for everyone. */
   all: () => request('/api/service/get-all', { auth: false }),
-  get: (id) => request(`/api/service/${id}`),
-  create: (dto) => request('/api/service/add', { method: 'POST', body: dto }),
-  update: (id, dto) => request(`/api/service/${id}`, { method: 'PUT', body: dto }),
-  setStatus: (id, status) => request(`/api/service/${id}/${status}`, { method: 'PATCH' }),
+  /* Admin */
+  adminAll: () => request('/api/service/admin/get-all'),
+  create: (dto) => request('/api/service/admin/add', { method: 'POST', body: dto }),
+  update: (id, dto) => request(`/api/service/admin/${id}`, { method: 'PUT', body: dto }),
+  setStatus: (id, status) => request(`/api/service/admin/${id}/${status}`, { method: 'PATCH' }),
 }
 
 export const category = {
   all: () => request('/api/category/get-all', { auth: false }),
   get: (id) => request(`/api/category/get/${id}`),
-  create: (dto) => request('/api/category/add', { method: 'POST', body: dto }),
-  update: (dto) => request(`/api/category/update/${dto.id}`, { method: 'PATCH', body: dto }),
-  remove: (id) => request(`/api/category/${id}`, { method: 'DELETE' }),
+  /* Admin */
+  create: (dto) => request('/api/category/admin/add', { method: 'POST', body: dto }),
+  update: (dto) => request(`/api/category/admin/update/${dto.id}`, { method: 'PATCH', body: dto }),
+  remove: (id) => request(`/api/category/admin/${id}`, { method: 'DELETE' }),
 }
 
+/* Customer bookings: REQUESTED → ACCEPTED → COMPLETED, then the customer pays. */
 export const booking = {
-  create: (dto) => request('/api/booking/add', { method: 'POST', body: dto }),
-  get: (id) => request(`/api/booking/${id}`),
-  setStatus: (id, status) => request(`/api/booking/${id}`, { method: 'PATCH', params: { status } }),
-  reschedule: (dto) => request('/api/booking/reschedule', { method: 'PUT', body: dto }),
+  /** Answers with the booking reference as plain text. */
+  create: (dto) => request('/api/booking/customer/add', { method: 'POST', body: dto }),
+  mine: () => request('/api/booking/customer/get-all'),
+  get: (id) => request(`/api/booking/customer/get/${id}`),
+  pay: (dto) => request('/api/booking/customer/pay', { method: 'POST', body: dto }),
 }
