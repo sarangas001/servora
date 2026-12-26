@@ -31,7 +31,7 @@ public class BranchController {
     }
 
     @GetMapping("/{id}/services")
-    @Operation(summary = "Only Admin can get All the branches", description = "Only Admin can get All the branches")
+    @Operation(summary = "Only Admin can get Services by Branch", description = "Only Admin can get Services by Branch")
     public ResponseEntity<BranchServiceListDto> getAllServicesAgainstBranch(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getAllServicesByBranchId(id), HttpStatus.OK);

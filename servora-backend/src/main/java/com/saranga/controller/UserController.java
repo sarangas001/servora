@@ -2,10 +2,7 @@ package com.saranga.controller;
 
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.bookingDtos.BookingResponseDto;
-import com.saranga.dto.usersDto.GetUserResponseDto;
-import com.saranga.dto.usersDto.ProfileImageResponseDto;
-import com.saranga.dto.usersDto.PublicUserDetailsDto;
-import com.saranga.dto.usersDto.UpdateUserDetailsDto;
+import com.saranga.dto.usersDto.*;
 import com.saranga.service.impl.IBookingService;
 import com.saranga.service.impl.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -66,6 +63,14 @@ public class UserController
     public ResponseEntity<PageResponseDto<BookingResponseDto>> getMyBookings(@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
     {
         return new ResponseEntity<>(bookingService.getMyBookings(pageNo, size), HttpStatus.OK);
+    }
+
+    // <-------------> BUSINESS <----------->
+    @GetMapping("/names")
+    @Operation(summary = "get all the users", description = "Get users by their name to added to business as a branch")
+    public ResponseEntity<PageResponseDto<SimpleUserDetailsDto>> getUsersByNames(@RequestParam("name") String name ,@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
+    {
+        return new ResponseEntity<>(service.getUsersByNames(name, pageNo, size), HttpStatus.OK);
     }
 
     // <-------------> ADMIN <------------->

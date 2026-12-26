@@ -25,9 +25,6 @@ public class BService {
     private LocalTime duration;
     private Status status;
 
-    @ManyToMany
-    private List<Business> businessList;
-
     @ManyToOne(fetch = FetchType.LAZY)
     private ServiceCategory serviceCategory;
 

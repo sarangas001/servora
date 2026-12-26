@@ -7,6 +7,7 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
+import com.saranga.enums.Status;
 import com.saranga.exception.BusinessException;
 import com.saranga.mapper.BranchMapper;
 import com.saranga.mapper.ServiceMapper;
@@ -70,7 +71,7 @@ public class BranchService implements IBranchService {
     @Override
     @Transactional
     public BranchDto updateBranch(BranchDto branchDto) {
-        Business business = businessRepo.findById(branchDto.businessId()).get();
+        Business business = businessRepo.findById(branchDto.businessId()).orElseThrow(() -> BusinessException.notFoundException("Business not found " + branchDto.businessId() ));
         List<BService> serviceList = serviceRepo.findAllById(branchDto.serviceIds());
         Branch saved = repo.save(mapper.toBranch(branchDto, business, serviceList));
         return mapper.toBranchDto(saved);
@@ -83,5 +84,11 @@ public class BranchService implements IBranchService {
         List<BService> serviceList = branch.getServiceList();
         List<ServiceResponseDto> list = serviceList.stream().map(serviceMapper::toServiceResponseDto).toList();
         return mapper.toBranchServiceListDto(branch, list);
+    }
+
+    @Override
+    public String updateOwnBranchStatus(Integer id, String status) {
+        repo.updateStatusById(id, status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
+        return "Successfully, Updated branch the status";
     }
 }

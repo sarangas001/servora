@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.ToString;
 
+import java.util.List;
+
 @Entity
 @Data
 @NoArgsConstructor
@@ -19,6 +21,6 @@ public class Employee {
     private Status status;
     @OneToOne(fetch = FetchType.LAZY)
     private User user;
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Business business;
+    @ManyToMany(fetch = FetchType.LAZY)
+    private List<Branch> branchList;
 }

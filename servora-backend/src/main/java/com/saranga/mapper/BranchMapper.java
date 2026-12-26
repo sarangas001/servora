@@ -2,6 +2,7 @@ package com.saranga.mapper;
 
 import com.saranga.dto.branchDto.BranchDto;
 import com.saranga.dto.branchDto.BranchServiceListDto;
+import com.saranga.dto.businessDtos.BusinessFullDetailsDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.Branch;

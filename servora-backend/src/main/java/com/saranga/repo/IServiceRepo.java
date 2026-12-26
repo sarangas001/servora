@@ -47,7 +47,6 @@ public interface IServiceRepo extends JpaRepository<BService, Integer> {
     )
     List<ServiceResponseDto> fetchServiceResponseById(Integer id);
 
-    List<Integer> findAllByBusinessList_Id(Integer id);
 
     @Transactional
     @Modifying(clearAutomatically = true)

@@ -1,24 +1,26 @@
 package com.saranga.service;
 
 import com.saranga.Utils.UserUtils;
+import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.UserPrincipal;
 import com.saranga.dto.businessDtos.BusinessStatusDto;
 import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
-import com.saranga.enums.UserRole;
 import com.saranga.exception.UserException;
+import com.saranga.mapper.PageResponseMapper;
 import com.saranga.mapper.UserMapper;
 import com.saranga.repo.IBusinessRepo;
 import com.saranga.repo.IUserRepo;
 import com.saranga.service.impl.IUserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -45,6 +47,9 @@ public class UserService implements IUserService {
 
     @Autowired
     private TokenVersionService tokenVersions;
+
+    @Autowired
+    private PageResponseMapper<SimpleUserDetailsDto> pageResponseMapper;
 
     private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
@@ -158,7 +163,7 @@ public class UserService implements IUserService {
 
         List<BusinessStatusDto> list = businessRepo.findAllByUser(user);
 
-        if (!list.isEmpty()) list.forEach(b -> businessRepo.updateStatus(b.id(),Status.INACTIVE));
+        if (!list.isEmpty()) list.forEach(b -> businessRepo.updateStatusById(b.id(),Status.INACTIVE));
 
         user.setStatus(Status.INACTIVE);
         repo.save(user);
@@ -177,6 +182,13 @@ public class UserService implements IUserService {
     @Override
     public PublicUserDetailsDto getDetailsUser(Integer id) {
         return repo.findOthersById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
+    }
+
+    @Override
+    public PageResponseDto<SimpleUserDetailsDto> getUsersByNames(String name, Integer pageNo, Integer size) {
+        PageRequest pageable = PageRequest.of(pageNo, size);
+        Page<SimpleUserDetailsDto> page = repo.findByName(name, pageable);
+        return pageResponseMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }
 
 

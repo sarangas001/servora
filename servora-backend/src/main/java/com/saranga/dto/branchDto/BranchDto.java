@@ -1,16 +1,17 @@
 package com.saranga.dto.branchDto;
 
 
-import com.saranga.dto.serviceDto.ServiceResponseDto;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.util.List;
 
 public record BranchDto(
-        Integer id,
-        String name,
-        String address,
-        String phoneNumber,
-        Integer businessId,
-        List<Integer> serviceIds
+        @NotNull Integer id,
+        @NotBlank String name,
+        @NotBlank String address,
+        @NotBlank String phoneNumber,
+        @NotNull Integer businessId,
+        @NotNull List<Integer> serviceIds
 ) {
 }

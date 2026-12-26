@@ -2,14 +2,11 @@ package com.saranga.controller;
 
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.branchDto.BranchDto;
-import com.saranga.dto.businessDtos.BusinessAllDetailsDto;
-import com.saranga.dto.businessDtos.BusinessDetailsDto;
-import com.saranga.dto.businessDtos.BusinessDto;
-import com.saranga.dto.businessDtos.BusinessSummaryDto;
-import com.saranga.dto.serviceDto.ServiceResponseDto;
+import com.saranga.dto.businessDtos.*;
 import com.saranga.service.impl.IBranchService;
 import com.saranga.service.impl.IBusinessService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,74 +25,72 @@ public class BusinessController {
     }
     // <------------> EVERYONE <--------->
     @GetMapping("/all")
-    @Operation(summary = "anyone can get all business Summery", description = "anyone can get all business Summery")
-    public ResponseEntity<PageResponseDto<BusinessSummaryDto>> getActiveAllBusiness(@RequestParam("pageNo") Integer pageNo, @RequestParam Integer size)
+    @Operation(summary = "anyone can get all business details", description = "frontend can see the all the business details")
+    public ResponseEntity<PageResponseDto<BusinessDetailsDto>> getActiveAllBusiness(@RequestParam("pageNo") Integer pageNo, @RequestParam Integer size)
     {
         return new ResponseEntity<>(service.getActiveAllBusiness(pageNo, size) , HttpStatus.OK);
     }
 
-    @GetMapping("/me/{id}")
-    @Operation(summary = "anyone can get a business Details", description = "anyone can get a business Details")
-    public ResponseEntity<BusinessDetailsDto> getActiveBusiness(@PathVariable("id") Integer id)
+    // Everyone want to see active the Business -> branches -> services -> service category
+    @GetMapping("/get/{id}")
+    @Operation(summary = "anyone can get a full business details", description = "Everyone want to see active the Business -> branches -> services -> service category")
+    public ResponseEntity<BusinessFullDetailsDto> getActiveFullBusiness(@PathVariable("id") Integer id)
     {
-        return new ResponseEntity<BusinessDetailsDto>(service.getActiveBusinessDetails(id) , HttpStatus.OK);
-    }
-
-    @GetMapping("/{id}/services")
-    @Operation(summary = "anyone can get a business Services Details", description = "anyone can get a business Servoices Details")
-    public ResponseEntity<PageResponseDto<ServiceResponseDto>> getServices(@PathVariable("id") Integer id, @RequestParam("status") String status, @RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
-    {
-        return new ResponseEntity<>(service.getServiceList(id,status,pageNo,size) , HttpStatus.OK);
+        return new ResponseEntity<>(service.getActiveFullDetailsBusiness(id), HttpStatus.OK);
     }
 
     // <------------> BUSINESS <--------->
+    // Step - 1
     @PostMapping("/own/add")
-    @Operation(summary = "Only Businessman add business", description = "Only Businessman add business")
-    public ResponseEntity<String> addBusiness(@RequestBody BusinessDto businessDto)
+    @Operation(summary = "Only Businessman add business", description = "Step 1 -> Added the basic business")
+    public ResponseEntity<BusinessDto> addBusiness(@Valid @RequestBody BusinessDto businessDto)
     {
         return new ResponseEntity<>(service.addBusiness(businessDto) , HttpStatus.CREATED);
     }
 
+    // Step - 2
+    @PostMapping("/own/add/branch")
+    @Operation(summary = "Only Businessman can create branch with Services and added to  business", description = "Step 2 -> Added the branch to the business while creating the branch")
+    public ResponseEntity<BranchDto> createBranch(@Valid @RequestBody BranchDto branchDto)
+    {
+        return new ResponseEntity<>(branchService.createBranch(branchDto), HttpStatus.CREATED);
+    }
+
     @GetMapping("/own/all")
     @Operation(summary = "Only Businessman can get own all business", description = "frontend can see own all business")
-    public ResponseEntity<List<BusinessSummaryDto>> getAllOwnBusiness()
+    public ResponseEntity<List<BusinessDto>> getAllOwnBusiness()
     {
         return new ResponseEntity<>(service.getAllOwnBusinessDetails() , HttpStatus.OK);
     }
 
     @GetMapping("/own/{id}")
     @Operation(summary = "Only Businessman can get own business details", description = "frontend can see own business details")
-    public ResponseEntity<BusinessAllDetailsDto> getOwnBusinessDetails(@PathVariable("id") Integer id)
+    public ResponseEntity<BusinessFullDetailsDto> getOwnBusinessDetails(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getOwnBusinessDetails(id) , HttpStatus.OK);
     }
 
+    // Update have 2 steps - 1
     @PutMapping("/own/{id}")
-    @Operation(summary = "Only Businessman can update own business details", description = "frontend can see own business details, then Businessman can update own business details")
-    public ResponseEntity<BusinessAllDetailsDto> updateBusinessDetails(@PathVariable("id") Integer id, @RequestBody BusinessAllDetailsDto businessDto)
+    @Operation(summary = "Only Businessman can update own business details", description = " Step - 1, frontend can see own business details, then Businessman can update own only business business details,")
+    public ResponseEntity<BusinessDto> updateBusinessDetails(@PathVariable("id") Integer id, @Valid @RequestBody BusinessDto businessDto)
     {
-        return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.OK);
+        return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.CREATED);
     }
 
-    @PostMapping("/{id}/services")
-    @Operation(summary = "Only Businessman can added services", description = "Only Businessman can added services")
-    public ResponseEntity<String> addService(@PathVariable("id") Integer id,@RequestBody List<Integer> services)
-    {
-        return new ResponseEntity<>(service.addBusinessList(id, services) , HttpStatus.OK);
-    }
-
-    // Branches
-    @PostMapping("/branch")
-    @Operation(summary = "Only Businessman can create branch and added to  business", description = "Only Businessman can create branch and added to  business")
-    public ResponseEntity<BranchDto> createBranch(@RequestBody BranchDto branchDto)
-    {
-        return new ResponseEntity<>(branchService.createBranch(branchDto), HttpStatus.CREATED);
-    }
+    // Update have 2 steps - 1
     @PutMapping("/update/branch")
     @Operation(summary = "Only Businessman can update branch", description = "Only Businessman can update branch")
     public ResponseEntity<BranchDto> updateBranch(@RequestBody BranchDto branchDto)
     {
         return new ResponseEntity<>(branchService.updateBranch(branchDto), HttpStatus.CREATED);
+    }
+
+    @PatchMapping("/update/branch/{id}")
+    @Operation(summary = "Only Businessman can update the status of his branch", description = "Only Businessman can update the status of his branch")
+    public ResponseEntity<String> updateBranch(@PathVariable("id") Integer id, @RequestParam("status") String status)
+    {
+        return new ResponseEntity<>(branchService.updateOwnBranchStatus(id, status), HttpStatus.CREATED);
     }
 
     // <----------------> BUSINESS & ADMIN <--------------------->

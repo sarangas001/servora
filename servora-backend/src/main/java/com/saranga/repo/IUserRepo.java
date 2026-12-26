@@ -1,12 +1,15 @@
 package com.saranga.repo;
 
 import com.saranga.dto.usersDto.PublicUserDetailsDto;
+import com.saranga.dto.usersDto.SimpleUserDetailsDto;
 import com.saranga.entity.User;
 
 
 import java.util.Optional;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +27,10 @@ public interface IUserRepo extends JpaRepository<User, Integer> {
             "u.id, u.firstName, u.lastName, u.email, u.profileImageName, u.dateOfBirth, u.profileImageType, u.profileData)"+
             " FROM User u WHERE u.id =:id")
     Optional<PublicUserDetailsDto> findOthersById(Integer id);
+    @Query(value = "SELECT new com.saranga.dto.usersDto.SimpleUserDetailsDto( " +
+            "u.id, u.name, u.profileImageName, u.profileImageType, u.profileData )" +
+            " FROM User u WHERE " +
+            "LOWER(u.firstName) LIKE LOWER(CONCAT('%', :name, '%'))" +
+            " OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :name, '%'))")
+    Page<SimpleUserDetailsDto> findByName(String name, PageRequest pageable);
 }

@@ -1,6 +1,7 @@
 package com.saranga.service.impl;
 
 
+import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.usersDto.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -16,4 +17,5 @@ public interface IUserService {
     String inActiveTheUser(Integer id);
     String logoutAll();
     PublicUserDetailsDto getDetailsUser(Integer id);
+    PageResponseDto<SimpleUserDetailsDto> getUsersByNames(String name, Integer pageNo, Integer size);
 }
