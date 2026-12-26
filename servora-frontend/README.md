@@ -22,9 +22,10 @@ npm run lint
 | Area | Routes | For |
 |---|---|---|
 | Public | `/`, `/explore`, `/business/:id` | Everyone |
-| Booking | `/book/:businessId` | Signed-in users |
+| Booking | `/book/:businessId` | Customers |
 | Account | `/account/bookings`, `/account/profile`, `/account/settings` | Customers (profile and settings: everyone) |
-| Studio | `/studio`, `/studio/businesses[/:id]`, `/studio/services`, `/studio/categories` | Business owners |
+| Studio | `/studio`, `/studio/businesses[/:id]` | Business owners |
+| Admin | `/admin/services`, `/admin/categories` | Admins |
 | Auth | `/login`, `/register` | Guests |
 
 ```
@@ -33,20 +34,15 @@ src/
   auth/         AuthContext (session from the JWT's uid/role claims), route guards
   components/   ui.jsx (buttons, fields, modal, tabs…), Ticket, Schedule, forms, Toast
   layouts/      Public, App (sidebar / mobile tab bar), Auth (split screen)
-  pages/        landing, explore, business, booking flow, account/*, studio/*
+  pages/        landing, explore, business, booking flow, account/*, studio/*, admin/*
   styles/       tokens → base → ui → layout → pages
 ```
 
 ## Working with the current API
 
-A few responses don't include what the UI needs yet, so `src/api/discovery.js` fills the gaps on the client:
+A few responses don't include what the UI needs yet, so the client fills the gaps (mostly in `src/api/discovery.js`):
 
-- **Service ids** — `/api/service/get-all` returns no `id`. Discovery looks the records up with `GET /api/service/{id}`,
-  then caches the result for the session. (`/api/public/all-business` now returns each business's `id`, so businesses
-  are no longer probed.)
-- **Branches for customers** — `/api/business/{id}/branch` is owner-only, so for customers branches are found through
-  `GET /api/branch/{id}`.
-- **Branch service ids** — taken from `BranchDto.serviceIds` and paired, in order, with `/api/branch/{id}/services`.
-- **Booking status** — `BookingResponseDto` has no status, so bookings cancelled from this device are remembered in `localStorage`.
-
-Every helper uses real ids as soon as the API returns them, so the workarounds switch themselves off.
+- **Paused businesses** — `/api/business/own/all` has no status and `/api/business/own/{id}` only finds active businesses,
+  so a 404 for one of the owner's businesses is read as "paused".
+- **Branch address and phone** — missing from `/api/business/get/{id}`, so they are added from `/api/branch/{id}` for signed-in users.
+- **Paid bookings** — the booking list doesn't say whether a booking is paid, so payments made on this device are remembered in `localStorage`.

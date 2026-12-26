@@ -2,15 +2,22 @@ package com.saranga.repo;
 
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
+import com.saranga.enums.Status;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface IServiceRepo extends JpaRepository<BService, Integer> {
@@ -19,13 +26,8 @@ public interface IServiceRepo extends JpaRepository<BService, Integer> {
     @EntityGraph(attributePaths = "serviceCategory")
     List<BService> findAll();
 
-    @Query(
-            value = """
-                    select new com.saranga.dto.serviceDto.ServiceResponseDto(
-                    s.id, s.name, s.description, s.price, s.duration, s.status, c.id, c.name)
-                    from BService s join s.businessList b left join s.serviceCategory c where b.id = :id
-                    """,
-            countQuery = "select count(s) from BService s join s.businessList b where b.id = :id"
-    )
-    Page<ServiceResponseDto> findByBusinessList_Id(Integer id, Pageable pageable);
+    Optional<BService> findByIdAndStatus(Integer id, Status status);
+
+    List<BService> findAllByStatus(Status status);
+
 }

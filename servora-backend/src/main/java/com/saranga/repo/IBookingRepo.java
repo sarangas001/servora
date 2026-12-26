@@ -1,11 +1,16 @@
 package com.saranga.repo;
 
+import com.saranga.dto.bookingDtos.BookingNormalDto;
+import com.saranga.dto.bookingDtos.BookingResponseDto;
+
+import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.Booking;
-import com.saranga.entity.User;
+import com.saranga.enums.BookingStatus;
 import jakarta.transaction.Transactional;
+
+
+import java.util.List;
 import java.util.Optional;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -17,15 +22,38 @@ import java.time.LocalTime;
 
 @Repository
 public interface IBookingRepo extends JpaRepository<Booking, Integer> {
-    @EntityGraph(attributePaths = {"business", "branch"})
-    Page<Booking> findAllByUser(User user, PageRequest pageable);
+
+    @Query(value = "SELECT new com.saranga.dto.bookingDtos.BookingNormalDto( " +
+            "b.id, b.reference, b.status, b.date, b.totalPrice, bu.id, bu.name, br.id, br.name )" +
+            " FROM Booking b JOIN  b.customer c JOIN b.branch br JOIN br.business bu " +
+            " WHERE c.id =:userId")
+    List<BookingNormalDto> findAllByUser(Integer userId);
 
     @Override
-    @EntityGraph(attributePaths = {"business", "branch"})
+    @EntityGraph(attributePaths = { "branch"})
     Optional<Booking> findById(Integer id);
 
     @Transactional
     @Modifying
     @Query(value = "UPDATE Booking b SET date=:date, startTime=:startTime WHERE id =:id")
     void updateByIdToDateTime(Integer id, LocalDate date, LocalTime startTime);
+
+    @Query(value = "SELECT new com.saranga.dto.bookingDtos.BookingResponseDto ( " +
+            " b.id, b.reference, bu.id, bu.name, br.id, br.name, b.date, b.startTime, b.endTime, b.specialNote, b.totalPrice ) " +
+            " FROM Booking b JOIN b.branch br JOIN br.business bu " +
+            " WHERE b.id =:id")
+    Optional<BookingResponseDto> findDetailsById(Integer id);
+
+    @Query(value = "SELECT new com.saranga.dto.serviceDto.ServiceResponseDto ( " +
+            " s.id, s.name, s.description, s.price,s.duration, s.status, c.id, c.name )" +
+            " FROM Booking b JOIN b.serviceList s JOIN s.serviceCategory c " +
+            " WHERE b.id =:id ")
+    List<ServiceResponseDto> findServiceDtoById(Integer id);
+
+    @Modifying
+    @Transactional
+    @Query(value = "UPDATE Booking b SET b.status =:status WHERE id =:id")
+    void updateStatusById(Integer id, BookingStatus status);
+
+    boolean existsByIdAndStatus(Integer integer, BookingStatus completed);
 }

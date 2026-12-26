@@ -1,21 +1,20 @@
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowLeft, Clock, GitBranch, Lock, Mail, MapPin, Phone, Sparkles, Store } from 'lucide-react'
-import * as api from '../api'
-import { branchesOfBusiness } from '../api/discovery'
+import { ArrowLeft, Clock, GitBranch, Mail, MapPin, Phone, Sparkles, Store } from 'lucide-react'
+import { branchesOfBusiness, menuOf, publicBusiness } from '../api/discovery'
 import { useAuth } from '../auth/AuthContext'
 import { Button, Empty, ErrorState, Monogram, Page, Skeleton, StatusBadge } from '../components/ui'
 import { stagger } from '../lib/motion'
-import { duration, isActive, money } from '../lib/format'
+import { duration, money } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 
 export default function BusinessPage() {
   const { id } = useParams()
   const { isAuthed } = useAuth()
 
-  const biz = useAsync(() => api.business.get(id), [id])
-  const services = useAsync(async () => (await api.business.services(id, { size: 100 }))?.content ?? [], [id])
-  const branches = useAsync(() => (isAuthed ? branchesOfBusiness(id) : Promise.resolve(null)), [id, isAuthed])
+  const biz = useAsync(() => publicBusiness(id), [id])
+  const branches = useAsync(() => branchesOfBusiness(id), [id, isAuthed])
+  const services = menuOf(branches.data ?? [])
 
   if (biz.loading) {
     return (
@@ -40,7 +39,6 @@ export default function BusinessPage() {
   }
 
   const b = biz.data
-  const open = isActive(b.status)
   const bookTo = `/book/${id}`
 
   return (
@@ -84,9 +82,9 @@ export default function BusinessPage() {
           <section className="biz-section">
             <div className="biz-section__head">
               <h2 className="h2">Services</h2>
-              {services.data?.length ? <span className="label">{services.data.length} on the menu</span> : null}
+              {services.length ? <span className="label">{services.length} on the menu</span> : null}
             </div>
-            {services.loading ? (
+            {branches.loading ? (
               <div className="menu">
                 {[0, 1, 2].map((i) => (
                   <div key={i} className="menu__row">
@@ -95,16 +93,14 @@ export default function BusinessPage() {
                   </div>
                 ))}
               </div>
-            ) : services.error || !services.data?.length ? (
+            ) : !services.length ? (
               <Empty icon={Sparkles} title="Menu coming soon">
-                {services.error
-                  ? "The service menu couldn't be loaded right now. Each branch shows its own services when you book."
-                  : "This business hasn't published services yet. Each branch shows its own services when you book."}
+                {branches.error ? "The service menu couldn't be loaded right now." : "This business hasn't published services yet."}
               </Empty>
             ) : (
               <motion.ul className="menu" variants={stagger.container} initial="hidden" animate="show">
-                {services.data.map((s, i) => (
-                  <motion.li key={`${s.name}-${i}`} className="menu__row" variants={stagger.item}>
+                {services.map((s) => (
+                  <motion.li key={s.id} className="menu__row" variants={stagger.item}>
                     <div className="menu__main">
                       <span className="menu__name">{s.name}</span>
                       {s.description && <span className="menu__desc">{s.description}</span>}
@@ -127,18 +123,7 @@ export default function BusinessPage() {
             <div className="biz-section__head">
               <h2 className="h2">Branches</h2>
             </div>
-            {!isAuthed ? (
-              <div className="locked">
-                <Lock aria-hidden />
-                <div>
-                  <strong>Sign in to see branches</strong>
-                  <p className="muted">Branch locations and availability are shown to signed-in members.</p>
-                </div>
-                <Button to={`/login?next=/business/${id}`} variant="outline" size="sm">
-                  Sign in
-                </Button>
-              </div>
-            ) : branches.loading ? (
+            {branches.loading ? (
               <div className="branch-grid">
                 {[0, 1].map((i) => (
                   <Skeleton key={i} h={120} r={20} />
@@ -162,7 +147,7 @@ export default function BusinessPage() {
                         <h3 className="branch-card__name">{br.name}</h3>
                         {br.address && <p className="muted">{br.address}</p>}
                         <p className="branch-card__meta">
-                          {(br.serviceIds?.length ?? 0) === 1 ? '1 service' : `${br.serviceIds?.length ?? 0} services`}
+                          {br.services.length === 1 ? '1 service' : `${br.services.length} services`}
                           {br.phoneNumber && ` · ${br.phoneNumber}`}
                         </p>
                       </div>
@@ -179,22 +164,14 @@ export default function BusinessPage() {
           <div className="book-card">
             <p className="label">Appointments</p>
             <p className="book-card__title serif">
-              {open ? (
-                <>
-                  Ready when
-                  <br />
-                  <em className="accent">you are.</em>
-                </>
-              ) : (
-                'Bookings are paused'
-              )}
+              Ready when
+              <br />
+              <em className="accent">you are.</em>
             </p>
             <p className="muted book-card__text">
-              {open
-                ? 'Choose a branch, add services and pick a time. You get a pass with a reference straight away.'
-                : "This business isn't taking new bookings right now. Check back soon."}
+              Choose a branch, add services and pick a time. The business confirms your request.
             </p>
-            <Button to={bookTo} variant="accent" size="lg" block arrow disabled={!open} aria-disabled={!open}>
+            <Button to={bookTo} variant="accent" size="lg" block arrow>
               Book an appointment
             </Button>
           </div>

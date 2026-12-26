@@ -25,8 +25,12 @@ const NAV = {
   BUSINESS: [
     { to: '/studio', label: 'Overview', icon: LayoutGrid, end: true },
     { to: '/studio/businesses', label: 'Businesses', icon: Building2 },
-    { to: '/studio/services', label: 'Services', icon: Sparkles },
-    { to: '/studio/categories', label: 'Categories', icon: Shapes },
+    { to: '/account/profile', label: 'Profile', icon: UserRound },
+    { to: '/account/settings', label: 'Settings', icon: Settings },
+  ],
+  ADMIN: [
+    { to: '/admin/services', label: 'Services', icon: Sparkles },
+    { to: '/admin/categories', label: 'Categories', icon: Shapes },
     { to: '/account/profile', label: 'Profile', icon: UserRound },
     { to: '/account/settings', label: 'Settings', icon: Settings },
   ],
@@ -57,6 +61,7 @@ export default function AppLayout() {
         <div className="sidebar__brand">
           <Logo />
           {role === 'BUSINESS' && <span className="sidebar__tag">Studio</span>}
+          {role === 'ADMIN' && <span className="sidebar__tag">Admin</span>}
         </div>
 
         <nav className="sidebar__nav" aria-label="Account">

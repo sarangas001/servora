@@ -5,10 +5,12 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.ServiceCategory;
 import com.saranga.enums.Status;
+import com.saranga.exception.ServiceException;
 import com.saranga.mapper.ServiceMapper;
 import com.saranga.repo.IServiceCategoryRepo;
 import com.saranga.repo.IServiceRepo;
 import com.saranga.service.impl.IServiceService;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,11 +34,20 @@ public class ServiceService implements IServiceService {
 
     @Override
     public ServiceResponseDto createService(ServiceDto serviceDto) {
+
         Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
         ServiceCategory serviceCategory = optional.get();
         BService service = mapper.toService(serviceDto,serviceCategory);
         BService bService = repo.save(service);
+
         return mapper.toServiceResponseDto(bService);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ServiceResponseDto getActiveService(Integer id) {
+        BService service = repo.findByIdAndStatus(id, Status.ACTIVE).orElseThrow(() -> new ServiceException(HttpStatus.NOT_FOUND, "Services is not active"));
+        return mapper.toServiceResponseDto(service);
     }
 
     @Override
@@ -62,6 +73,7 @@ public class ServiceService implements IServiceService {
     }
 
     @Override
+    @Transactional
     public ServiceResponseDto updateService(Integer id, ServiceDto serviceDto) {
         BService bService = repo.findById(id).get();
 
@@ -72,5 +84,11 @@ public class ServiceService implements IServiceService {
 
         BService saved = repo.save(service);
         return mapper.toServiceResponseDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ServiceResponseDto> getAllActiveService() {
+        return repo.findAllByStatus(Status.ACTIVE).stream().map(mapper::toServiceResponseDto).toList();
     }
 }

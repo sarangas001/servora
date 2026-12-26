@@ -1,5 +1,6 @@
 package com.saranga.entity;
 
+import com.saranga.enums.BookingStatus;
 import com.saranga.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -23,27 +24,28 @@ public class Booking {
     private Integer id;
     @Column(unique = true)
     private String reference;
-    private Status status;
+    @Enumerated(EnumType.STRING)
+    private BookingStatus status;
     private LocalDate date;
     private LocalTime startTime;
     private LocalTime endTime;
     private String specialNote;
     private LocalDateTime createdAt;
+    private Double totalPrice;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private User user;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private Business business;
+    private User customer;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Branch branch;
 
-    @OneToMany(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<BookingItem> bookingItems;
+    @ManyToMany
+    @JoinTable(name = "booking_service",
+            joinColumns = @JoinColumn(name = "booking_id"),
+            inverseJoinColumns = @JoinColumn(name = "service_id"))
+    private List<BService> serviceList;
 
-    public Booking(String reference, Status status, LocalDate date, LocalTime startTime, LocalTime endTime, String specialNote, LocalDateTime createdAt, User user, Business business, Branch branch) {
+    public Booking(String reference, BookingStatus status, LocalDate date, LocalTime startTime, LocalTime endTime, String specialNote, LocalDateTime createdAt, Double totalPrice, User customer, Branch branch, List<BService> serviceList) {
         this.reference = reference;
         this.status = status;
         this.date = date;
@@ -51,9 +53,10 @@ public class Booking {
         this.endTime = endTime;
         this.specialNote = specialNote;
         this.createdAt = createdAt;
-        this.user = user;
-        this.business = business;
+        this.totalPrice = totalPrice;
+        this.customer = customer;
         this.branch = branch;
+        this.serviceList = serviceList;
     }
 }
 

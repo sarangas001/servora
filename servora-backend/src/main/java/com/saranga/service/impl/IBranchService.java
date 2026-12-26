@@ -10,4 +10,5 @@ public interface IBranchService {
     BranchDto getBranchDetails(Integer id);
     BranchDto updateBranch(BranchDto branchDto);
     BranchServiceListDto getAllServicesByBranchId(Integer id);
+    String updateOwnBranchStatus(Integer id, String status);
 }

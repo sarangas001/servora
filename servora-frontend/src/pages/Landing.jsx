@@ -66,7 +66,7 @@ export default function Landing() {
   const ticketR = useTransform(scrollY, [0, 600], [-5, reduce ? -5 : 2])
 
   const stats = useAsync(async () => {
-    const [b, s, c] = await Promise.allSettled([api.publicApi.businesses(), api.service.all(), api.category.all()])
+    const [b, s, c] = await Promise.allSettled([publicBusinesses(), api.service.all(), api.category.all()])
     return {
       businesses: b.status === 'fulfilled' ? b.value?.length ?? 0 : null,
       services: s.status === 'fulfilled' ? s.value?.length ?? 0 : null,
@@ -250,7 +250,7 @@ export default function Landing() {
             {
               icon: TicketIcon,
               title: 'Get your pass',
-              text: 'Lock in a date and time. Your booking pass carries a reference you can reschedule or cancel from.',
+              text: 'Lock in a date and time. The business accepts your request, and your pass carries the booking reference.',
             },
           ].map((s, i) => (
             <motion.li key={s.title} className="how__step" variants={stagger.item}>

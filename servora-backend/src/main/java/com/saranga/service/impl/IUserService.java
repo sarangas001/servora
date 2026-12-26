@@ -1,6 +1,7 @@
 package com.saranga.service.impl;
 
 
+import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.usersDto.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -10,9 +11,11 @@ public interface IUserService {
     String forgetPassword(ForgetPasswordRequestDto forgetPasswordRequestDto);
     String resetPassword(ResetPasswordRequestDto resetPasswordRequestDto);
     GetUserResponseDto getUser(Integer id);
-    GetUserResponseDto uploadProfileImage(Integer id, MultipartFile image);
-    GetUserResponseDto updateUser(GetUserResponseDto user);
+    ProfileImageResponseDto uploadProfileImage(Integer id, MultipartFile image);
+    UpdateUserDetailsDto updateUser(UpdateUserDetailsDto user);
     String activeTheUser(Integer id);
     String inActiveTheUser(Integer id);
     String logoutAll();
+    PublicUserDetailsDto getDetailsUser(Integer id);
+    PageResponseDto<SimpleUserDetailsDto> getUsersByNames(String name, Integer pageNo, Integer size);
 }
