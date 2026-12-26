@@ -16,7 +16,7 @@ function bars(seed = '') {
 
 export default function Ticket({ booking, status, demo = false, compact = false }) {
   const items = booking?.bookingItems ?? []
-  const total = items.reduce((sum, i) => sum + (Number(i.price) || 0), 0)
+  const total = booking?.totalPrice ?? items.reduce((sum, i) => sum + (Number(i.price) || 0), 0)
   const start = toMinutes(booking?.startTime)
   const end = toMinutes(booking?.endTime)
   const length = start !== null && end !== null ? end - start : null

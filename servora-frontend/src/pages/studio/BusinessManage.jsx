@@ -4,8 +4,8 @@ import { motion } from 'motion/react'
 import { ArrowLeft, Clock, ExternalLink, GitBranch, Info, Mail, MapPin, Pencil, Phone, Plus, Sparkles, Store } from 'lucide-react'
 import * as api from '../../api'
 import { errorMessage } from '../../api/client'
-import { invalidate, servicesWithIds } from '../../api/discovery'
-import { BranchForm, BusinessForm, ServicePicker } from '../../components/forms'
+import { invalidate, ownBusiness, ownMenu } from '../../api/discovery'
+import { BranchForm, BusinessForm } from '../../components/forms'
 import { Button, Empty, ErrorState, Modal, Monogram, Page, Pagination, Skeleton, StatusBadge, Switch, Tabs } from '../../components/ui'
 import { stagger } from '../../lib/motion'
 import { useToast } from '../../components/Toast'
@@ -17,7 +17,7 @@ function BranchesTab({ businessId }) {
   const [page, setPage] = useState(0)
   const [editing, setEditing] = useState(null) // null | 'new' | branch
   const branches = useAsync(() => api.business.branches(businessId, { pageNo: page, size: 8 }), [businessId, page])
-  const catalogue = useAsync(() => (editing ? servicesWithIds() : Promise.resolve(undefined)), [!!editing])
+  const catalogue = useAsync(() => (editing ? api.service.all() : Promise.resolve(undefined)), [!!editing])
 
   const nameOf = (id) => catalogue.data?.find((s) => s.id === id)?.name
 
@@ -36,7 +36,8 @@ function BranchesTab({ businessId }) {
       await api.business.updateBranch({ ...dto, id: editing.id })
       toast.success('Branch updated', dto.name)
     }
-    invalidate('branch')
+    invalidate('branches')
+    invalidate('business')
     setEditing(null)
     branches.reload()
   }
@@ -124,39 +125,13 @@ function BranchesTab({ businessId }) {
   )
 }
 
-function ServicesTab({ businessId }) {
-  const toast = useToast()
-  const [adding, setAdding] = useState(false)
-  const [picked, setPicked] = useState([])
-  const [busy, setBusy] = useState(false)
-  const menu = useAsync(async () => (await api.business.services(businessId, { size: 100 }))?.content ?? [], [businessId])
-  const catalogue = useAsync(() => (adding ? servicesWithIds() : Promise.resolve([])), [adding])
-
-  const menuNames = new Set((menu.data ?? []).map((s) => s.name))
-  const already = (catalogue.data ?? []).filter((s) => menuNames.has(s.name)).map((s) => s.id)
-
-  const attach = async () => {
-    setBusy(true)
-    try {
-      const msg = await api.business.attachServices(businessId, picked)
-      toast.success('Menu updated', typeof msg === 'string' ? msg : undefined)
-      setAdding(false)
-      setPicked([])
-      menu.reload()
-    } catch (err) {
-      toast.error("Couldn't add services", errorMessage(err))
-    } finally {
-      setBusy(false)
-    }
-  }
+function ServicesTab({ businessId, onManageBranches }) {
+  const menu = useAsync(() => ownMenu(businessId), [businessId])
 
   return (
     <>
       <div className="tab-head">
-        <p className="muted">The menu customers see on your public page.</p>
-        <Button variant="accent" size="sm" icon={Plus} onClick={() => setAdding(true)}>
-          Add services
-        </Button>
+        <p className="muted">Everything your branches offer. To change it, edit a branch and choose its services.</p>
       </div>
 
       {menu.loading ? (
@@ -172,17 +147,17 @@ function ServicesTab({ businessId }) {
           icon={Sparkles}
           title="The menu is empty"
           action={
-            <Button variant="outline" icon={Plus} onClick={() => setAdding(true)}>
-              Add from catalogue
+            <Button variant="outline" icon={GitBranch} onClick={onManageBranches}>
+              Go to branches
             </Button>
           }
         >
-          Add services from your catalogue to show them on this business's page.
+          Choose services for a branch to show them on this business's page.
         </Empty>
       ) : (
         <ul className="svc-table">
-          {menu.data.map((s, i) => (
-            <li key={`${s.name}-${i}`} className="svc-table__row">
+          {menu.data.map((s) => (
+            <li key={s.id} className="svc-table__row">
               <span className="svc-table__name">
                 <strong>{s.name}</strong>
                 <span>{s.categoryName ?? 'Uncategorised'}</span>
@@ -196,26 +171,6 @@ function ServicesTab({ businessId }) {
           ))}
         </ul>
       )}
-
-      <Modal open={adding} onClose={() => setAdding(false)} title="Add services" description="Pick from your service catalogue." wide>
-        {catalogue.loading ? (
-          <p className="muted">Loading the catalogue…</p>
-        ) : catalogue.error ? (
-          <ErrorState error={catalogue.error} onRetry={catalogue.reload} />
-        ) : (
-          <div className="form-grid">
-            <ServicePicker services={catalogue.data} value={picked} onChange={setPicked} disabledIds={already} />
-            <div className="form-actions">
-              <Button variant="ghost" onClick={() => setAdding(false)}>
-                Cancel
-              </Button>
-              <Button variant="accent" loading={busy} disabled={!picked.length} onClick={attach}>
-                Add {picked.length || ''} to menu
-              </Button>
-            </div>
-          </div>
-        )}
-      </Modal>
     </>
   )
 }
@@ -226,12 +181,12 @@ export default function BusinessManage() {
   const [tab, setTab] = useState('branches')
   const [editing, setEditing] = useState(false)
   const [statusBusy, setStatusBusy] = useState(false)
-  const biz = useAsync(() => api.business.get(id), [id])
+  const biz = useAsync(() => ownBusiness(id), [id])
 
   const save = async (dto) => {
-    const updated = await api.business.update(id, dto)
-    biz.setData(updated ?? { ...biz.data, ...dto })
-    invalidate('businesses')
+    await api.business.update(id, dto)
+    biz.setData((d) => ({ ...d, ...dto }))
+    invalidate('business')
     toast.success('Details saved')
     setEditing(false)
   }
@@ -242,7 +197,7 @@ export default function BusinessManage() {
     try {
       await api.business.setStatus(id, next.toLowerCase())
       biz.setData((d) => ({ ...d, status: next }))
-      invalidate('businesses')
+      invalidate('business')
       toast.success(next === 'ACTIVE' ? 'Taking bookings again' : 'Bookings paused')
     } catch (err) {
       toast.error("Couldn't change the status", errorMessage(err))
@@ -299,9 +254,11 @@ export default function BusinessManage() {
           <Button variant="light" size="sm" icon={Pencil} onClick={() => setEditing(true)}>
             Edit
           </Button>
-          <Button variant="ghost" size="sm" icon={ExternalLink} to={`/business/${id}`}>
-            Public page
-          </Button>
+          {isActive(b.status) && (
+            <Button variant="ghost" size="sm" icon={ExternalLink} to={`/business/${id}`}>
+              Public page
+            </Button>
+          )}
         </div>
       </header>
 
@@ -317,7 +274,7 @@ export default function BusinessManage() {
 
       <div className="tab-body">
         {tab === 'branches' && <BranchesTab businessId={id} />}
-        {tab === 'services' && <ServicesTab businessId={id} />}
+        {tab === 'services' && <ServicesTab businessId={id} onManageBranches={() => setTab('branches')} />}
         {tab === 'details' && (
           <div className="card card--pad">
             <div className="card__head">

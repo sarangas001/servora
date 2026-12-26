@@ -3,9 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowLeft, Check, Clock, GitBranch, MapPin, Sparkles, Store } from 'lucide-react'
 import * as api from '../api'
-import { branchesOfBusiness, branchServices, invalidate } from '../api/discovery'
+import { branchesOfBusiness, publicBusiness } from '../api/discovery'
 import { errorMessage } from '../api/client'
-import { useAuth } from '../auth/AuthContext'
 import { Button, Empty, ErrorState, FormError, Skeleton, Textarea } from '../components/ui'
 import { useToast } from '../components/Toast'
 import Ticket from '../components/Ticket'
@@ -37,7 +36,6 @@ export default function Book() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
   const toast = useToast()
-  const { role } = useAuth()
 
   const presetBranch = params.get('branch')
   const [step, setStep] = useState(presetBranch ? 1 : 0)
@@ -51,9 +49,8 @@ export default function Book() {
   const [done, setDone] = useState(null)
   const topRef = useRef(null)
 
-  const biz = useAsync(() => api.business.get(businessId), [businessId])
+  const biz = useAsync(() => publicBusiness(businessId), [businessId])
   const branches = useAsync(() => branchesOfBusiness(businessId), [businessId])
-  const services = useAsync(() => (branchId ? branchServices(branchId) : Promise.resolve([])), [branchId])
 
   // With exactly one branch there's nothing to choose.
   useEffect(() => {
@@ -73,7 +70,8 @@ export default function Book() {
   }, [step])
 
   const branch = branches.data?.find((b) => Number(b.id) === Number(branchId))
-  const chosen = (services.data ?? []).filter((s) => picked.includes(s.id))
+  const services = branch?.services ?? []
+  const chosen = services.filter((s) => picked.includes(s.id))
   const totalMins = chosen.reduce((sum, s) => sum + (toMinutes(s.duration) ?? 0), 0)
   const totalPrice = chosen.reduce((sum, s) => sum + (Number(s.price) || 0), 0)
 
@@ -100,17 +98,16 @@ export default function Book() {
     setSubmitting(true)
     setSubmitError(null)
     try {
-      const res = await api.booking.create({
+      const reference = await api.booking.create({
         businessId: Number(businessId),
         branchId: Number(branchId),
         date: day,
         startTime: fromMinutes(slot),
-        specialNote: note.trim() || null,
-        bookingItem: chosen.map((s) => ({ ServiceId: s.id, serviceId: s.id, employeeId: null })),
+        specialNote: note.trim() || 'No note', // the server rejects a blank note
+        serviceId: chosen.map((s) => s.id),
       })
-      invalidate('bookings')
-      setDone(res)
-      toast.success('You’re booked', res?.reference ? `Reference ${res.reference}` : undefined)
+      setDone({ ...preview, reference })
+      toast.success('Booking requested', `Reference ${reference}`)
     } catch (err) {
       setSubmitError(errorMessage(err))
     } finally {
@@ -119,7 +116,7 @@ export default function Book() {
   }
 
   const preview = done ?? {
-    reference: 'BK ·····',
+    reference: 'BK-·····',
     businessName: biz.data?.name,
     branchName: branch?.name ?? 'Choose a branch',
     date: slot !== null || step >= 2 ? day : null,
@@ -150,11 +147,11 @@ export default function Book() {
             <Check aria-hidden />
           </span>
           <h1 className="h1">
-            You’re <em className="accent">booked.</em>
+            Booking <em className="accent">requested.</em>
           </h1>
           <p className="lead">
-            {fmtDate(done.date, { weekday: 'long', day: 'numeric', month: 'long' })} at {time(done.startTime)}. Keep the
-            reference handy — you can reschedule or cancel from your bookings.
+            {fmtDate(done.date, { weekday: 'long', day: 'numeric', month: 'long' })} at {time(done.startTime)}. The
+            business still needs to accept it — follow its status in your bookings.
           </p>
           <div className="hero__ctas">
             <Button to="/account/bookings" variant="accent" arrow>
@@ -173,7 +170,7 @@ export default function Book() {
             animate={{ y: 0, opacity: 1 }}
             transition={{ duration: 1.4, ease: [0.65, 0, 0.35, 1], delay: 0.15 }}
           >
-            <Ticket booking={done} status={{ label: 'Confirmed', tone: 'ok' }} />
+            <Ticket booking={done} status={{ label: 'Requested', tone: 'muted' }} />
           </motion.div>
         </div>
       </div>
@@ -190,14 +187,6 @@ export default function Book() {
         <h1 className="h1">
           Book at <em className="accent">{biz.loading ? '…' : biz.data?.name}</em>
         </h1>
-        {role === 'BUSINESS' && (
-          <p className="muted book__note">You’re signed in with a business account. Bookings are usually made from a customer account.</p>
-        )}
-        {biz.data && !isActive(biz.data.status) && (
-          <p className="alert alert--info" style={{ marginTop: 16 }}>
-            This business has paused bookings, so the request may be declined.
-          </p>
-        )}
       </header>
 
       <Stepper step={step} onJump={setStep} canJump={canJump} />
@@ -250,7 +239,7 @@ export default function Book() {
                               )}
                             </span>
                           </span>
-                          <span className="choice__side mono">{b.serviceIds?.length ?? 0} services</span>
+                          <span className="choice__side mono">{b.services.length} services</span>
                         </button>
                       ))}
                     </div>
@@ -263,26 +252,26 @@ export default function Book() {
                 <>
                   <h2 className="book__q serif">What are you booking?</h2>
                   <p className="muted book__hint">Pick one or more. Times add up in the order you choose them.</p>
-                  {services.loading ? (
+                  {branches.loading ? (
                     <div className="choice-list">
                       {[0, 1, 2].map((i) => (
                         <Skeleton key={i} h={78} r={18} />
                       ))}
                     </div>
-                  ) : services.error ? (
-                    <ErrorState error={services.error} onRetry={services.reload} />
-                  ) : !services.data?.length ? (
+                  ) : branches.error ? (
+                    <ErrorState error={branches.error} onRetry={branches.reload} />
+                  ) : !services.length ? (
                     <Empty icon={Sparkles} title="No services at this branch">
                       Try another branch, or check back once the menu is published.
                     </Empty>
                   ) : (
                     <div className="choice-list">
-                      {services.data.map((s, i) => {
+                      {services.map((s) => {
                         const on = picked.includes(s.id)
-                        const unavailable = !isActive(s.status) || s.id == null
+                        const unavailable = !isActive(s.status)
                         return (
                           <button
-                            key={s.id ?? `x${i}`}
+                            key={s.id}
                             type="button"
                             className={`choice choice--check ${on ? 'is-on' : ''}`}
                             onClick={() => toggle(s.id)}
@@ -387,7 +376,7 @@ export default function Book() {
               </Button>
             ) : (
               <Button variant="accent" arrow loading={submitting} onClick={submit}>
-                Confirm booking · {money(totalPrice)}
+                Request booking · {money(totalPrice)}
               </Button>
             )}
           </div>

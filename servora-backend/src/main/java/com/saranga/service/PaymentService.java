@@ -8,11 +8,13 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.Booking;
 import com.saranga.entity.Payment;
 import com.saranga.enums.BookingStatus;
+import com.saranga.exception.ApiException;
 import com.saranga.exception.BusinessException;
 import com.saranga.repo.IBookingRepo;
 import com.saranga.repo.IPaymentRepo;
 import com.saranga.service.impl.IPaymentService;
 import jakarta.transaction.Transactional;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -39,7 +41,7 @@ public class PaymentService implements IPaymentService {
 
         if (!bookingRepo.existsByIdAndStatus(dto.bookingId(), BookingStatus.COMPLETED))
         {
-            throw new IllegalArgumentException("Booking is not Completed");
+            throw new ApiException(HttpStatus.CONFLICT, "Booking is not completed yet");
         }
 
         Payment payment = new Payment(dto.amount(), dto.status(), dto.paidAt(), booking);

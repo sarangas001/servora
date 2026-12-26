@@ -39,7 +39,7 @@ public class EmployeeController
     @Operation(summary = "Get the Branch employees", description = "After adding , then Get all the employees from branch")
     public ResponseEntity<PageResponseDto<EmployeeResponseDto>> getEmployeeToBusiness(@PathVariable("branchId")Integer branchId, @RequestParam("pageNo") Integer pageNo, @RequestParam("pageSize")Integer pageSize)
     {
-        return new ResponseEntity<>(service.getAllEmployees(branchId, pageNo, pageSize), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.getAllEmployees(branchId, pageNo, pageSize), HttpStatus.OK);
     }
 
     // <-------------> Employee <--------------->

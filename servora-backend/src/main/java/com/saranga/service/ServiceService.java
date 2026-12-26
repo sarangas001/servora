@@ -73,6 +73,7 @@ public class ServiceService implements IServiceService {
     }
 
     @Override
+    @Transactional
     public ServiceResponseDto updateService(Integer id, ServiceDto serviceDto) {
         BService bService = repo.findById(id).get();
 

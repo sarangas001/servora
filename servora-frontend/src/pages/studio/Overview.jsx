@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowUpRight, Building2, Check, Plus, Shapes, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Building2, Check, GitBranch, Plus, Sparkles } from 'lucide-react'
 import * as api from '../../api'
-import { invalidate } from '../../api/discovery'
+import { invalidate, ownBusinesses } from '../../api/discovery'
 import { useAuth } from '../../auth/AuthContext'
 import { BusinessForm } from '../../components/forms'
-import { Button, Modal, Monogram, Page, Skeleton, StatusBadge } from '../../components/ui'
+import { Button, ErrorState, Modal, Monogram, Page, Skeleton, StatusBadge } from '../../components/ui'
 import { stagger } from '../../lib/motion'
 import { useToast } from '../../components/Toast'
 import { greeting, isActive } from '../../lib/format'
@@ -35,35 +35,31 @@ export default function Overview() {
   const [creating, setCreating] = useState(false)
 
   const data = useAsync(async () => {
-    const [mine, services, categories] = await Promise.allSettled([
-      api.business.mine({ pageNo: 0, size: 50 }),
-      api.service.all(),
-      api.category.all(),
-    ])
+    const [mine, services] = await Promise.all([ownBusinesses(), api.service.all()])
+    const pages = await Promise.all(mine.map((b) => api.business.branches(b.id, { size: 1 })))
     return {
-      businesses: mine.status === 'fulfilled' ? mine.value : null,
-      services: services.status === 'fulfilled' ? services.value ?? [] : null,
-      categories: categories.status === 'fulfilled' ? categories.value ?? [] : null,
+      businesses: mine,
+      branches: pages.reduce((sum, p) => sum + (p?.totalElements ?? 0), 0),
+      services: services?.length ?? 0,
     }
   }, [])
 
-  const biz = data.data?.businesses?.content ?? []
-  const totalBiz = data.data?.businesses?.totalElements
+  const biz = data.data?.businesses ?? []
   const activeBiz = biz.filter((b) => isActive(b.status)).length
-  const svcCount = data.data?.services?.length
-  const catCount = data.data?.categories?.length
 
   const steps = [
-    { done: (catCount ?? 0) > 0, label: 'Create a service category', to: '/studio/categories' },
-    { done: (svcCount ?? 0) > 0, label: 'Add services with prices and durations', to: '/studio/services' },
-    { done: (totalBiz ?? 0) > 0, label: 'Register your first business', action: () => setCreating(true) },
-    { done: false, label: 'Open a branch and choose its services', to: biz[0] ? `/studio/businesses/${biz[0].id}` : '/studio/businesses' },
+    { done: biz.length > 0, label: 'Register your first business', action: () => setCreating(true) },
+    {
+      done: (data.data?.branches ?? 0) > 0,
+      label: 'Open a branch and choose its services',
+      to: biz[0] ? `/studio/businesses/${biz[0].id}` : '/studio/businesses',
+    },
   ]
-  const setupLeft = data.data && steps.slice(0, 3).some((s) => !s.done)
+  const setupLeft = data.data && steps.some((s) => !s.done)
 
   const create = async (dto) => {
     await api.business.create(dto)
-    invalidate('businesses')
+    invalidate('business')
     toast.success('Business created', dto.name)
     setCreating(false)
     data.reload()
@@ -89,9 +85,6 @@ export default function Overview() {
           <p className="page-head__sub">Here's how your businesses look today.</p>
         </div>
         <div className="page-head__actions">
-          <Button variant="outline" icon={Sparkles} to="/studio/services">
-            Services
-          </Button>
           <Button variant="accent" icon={Plus} onClick={() => setCreating(true)}>
             New business
           </Button>
@@ -102,13 +95,25 @@ export default function Overview() {
         <StatTile
           icon={Building2}
           label="Businesses"
-          value={data.loading ? null : totalBiz ?? '—'}
+          value={data.loading ? null : data.data?.businesses.length ?? '—'}
           sub={data.loading ? '' : `${activeBiz} taking bookings`}
           to="/studio/businesses"
           tone="ink"
         />
-        <StatTile icon={Sparkles} label="Services in catalogue" value={data.loading ? null : svcCount ?? '—'} sub="Across all categories" to="/studio/services" />
-        <StatTile icon={Shapes} label="Categories" value={data.loading ? null : catCount ?? '—'} sub="Group services together" to="/studio/categories" />
+        <StatTile
+          icon={GitBranch}
+          label="Branches"
+          value={data.loading ? null : data.data?.branches ?? '—'}
+          sub="Where customers book"
+          to="/studio/businesses"
+        />
+        <StatTile
+          icon={Sparkles}
+          label="Services in catalogue"
+          value={data.loading ? null : data.data?.services ?? '—'}
+          sub="Available for your branches"
+          to="/explore"
+        />
       </motion.div>
 
       <div className="overview">
@@ -128,6 +133,8 @@ export default function Overview() {
                 <Skeleton key={i} h={64} r={14} />
               ))}
             </div>
+          ) : data.error ? (
+            <ErrorState error={data.error} onRetry={data.reload} />
           ) : biz.length === 0 ? (
             <div className="mini-empty">
               <p className="serif">No businesses yet.</p>
@@ -157,7 +164,7 @@ export default function Overview() {
           <div className="card__head">
             <div>
               <h2 className="card__title">{setupLeft ? 'Getting set up' : 'Keep it fresh'}</h2>
-              <p className="card__sub">{setupLeft ? 'Four steps to your first booking.' : 'Everything is in place. Some ideas:'}</p>
+              <p className="card__sub">{setupLeft ? 'Two steps to your first booking.' : 'Everything is in place. Some ideas:'}</p>
             </div>
           </div>
           <ol className="setup__list">

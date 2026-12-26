@@ -63,6 +63,8 @@ public class SecurityConfig {
 
                                 // BUSINESS, ADMIN
                                 .requestMatchers("/api/business/{id}/branch", "/api/business/{id}/{status}").hasAnyRole("BUSINESS", "ADMIN")
+                                .requestMatchers(HttpMethod.POST, "/api/employee/add").hasRole("BUSINESS")
+
 
                                 // CUSTOMER
                                 .requestMatchers(HttpMethod.GET, "/api/booking/customer/**").hasRole("CUSTOMER")

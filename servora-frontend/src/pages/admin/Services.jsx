@@ -4,7 +4,6 @@ import { motion } from 'motion/react'
 import { Clock, Pencil, Plus, Search, Shapes, Sparkles } from 'lucide-react'
 import * as api from '../../api'
 import { errorMessage } from '../../api/client'
-import { invalidate, servicesWithIds } from '../../api/discovery'
 import { ServiceForm } from '../../components/forms'
 import { Button, Empty, ErrorState, Modal, Page, Skeleton, Switch } from '../../components/ui'
 import { stagger } from '../../lib/motion'
@@ -19,7 +18,7 @@ export default function Services() {
   const [editing, setEditing] = useState(null) // null | 'new' | service
   const [pending, setPending] = useState(null)
 
-  const services = useAsync(() => servicesWithIds(), [])
+  const services = useAsync(() => api.service.adminAll(), [])
   const categories = useAsync(() => api.category.all(), [])
 
   const list = useMemo(() => {
@@ -31,11 +30,6 @@ export default function Services() {
     )
   }, [services.data, q, cat])
 
-  const refresh = () => {
-    invalidate('services')
-    services.reload()
-  }
-
   const save = async (dto) => {
     if (editing === 'new') {
       await api.service.create(dto)
@@ -45,7 +39,7 @@ export default function Services() {
       toast.success('Service updated', dto.name)
     }
     setEditing(null)
-    refresh()
+    services.reload()
   }
 
   const toggle = async (s) => {
@@ -54,7 +48,6 @@ export default function Services() {
     services.setData((d) => d.map((x) => (x.id === s.id ? { ...x, status: next } : x)))
     try {
       await api.service.setStatus(s.id, next.toLowerCase())
-      invalidate('services')
     } catch (err) {
       services.setData((d) => d.map((x) => (x.id === s.id ? { ...x, status: s.status } : x)))
       toast.error("Couldn't change availability", errorMessage(err))
@@ -69,11 +62,11 @@ export default function Services() {
     <Page>
       <header className="page-head">
         <div>
-          <p className="label page-head__eyebrow">Studio · Services</p>
+          <p className="label page-head__eyebrow">Admin · Services</p>
           <h1 className="page-head__title">
             Service <em>catalogue</em>
           </h1>
-          <p className="page-head__sub">Everything you offer, with prices and durations. Add services to businesses and branches from here.</p>
+          <p className="page-head__sub">Every service on the platform, with prices and durations. Business owners choose from this list for their branches.</p>
         </div>
         <div className="page-head__actions">
           <Button variant="accent" icon={Plus} onClick={() => setEditing('new')} disabled={noCategories}>
@@ -86,7 +79,7 @@ export default function Services() {
         <div className="alert alert--info" style={{ marginBottom: 20 }}>
           <Shapes aria-hidden />
           <span>
-            Create a category first — every service belongs to one. <Link to="/studio/categories" className="text-link">Go to categories</Link>
+            Create a category first — every service belongs to one. <Link to="/admin/categories" className="text-link">Go to categories</Link>
           </span>
         </div>
       )}

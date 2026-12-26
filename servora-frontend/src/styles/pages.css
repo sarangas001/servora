@@ -2012,6 +2012,10 @@ a.branch-card:hover {
 }
 
 .bk-row__ref {
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.75rem;
   color: var(--ink-4);
 }

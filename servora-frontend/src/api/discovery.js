@@ -1,18 +1,9 @@
 /**
- * Discovery helpers.
- *
- * Some responses don't carry the record ids the UI needs to link to things
- * (the service catalogue), and customers can't list
- * a business's branches directly. These helpers fill the gaps on the client:
- *
- *  - They always try the direct endpoint first and use real ids when present,
- *    so the moment the API returns ids, the probing below stops running.
- *  - Otherwise they look records up by id with the public "get by id" endpoints,
- *    in small batches, and cache what they find for the session.
- *
- * Everything that works around the API lives in this one file.
+ * Helpers that combine endpoints or fill in fields the responses leave out,
+ * so pages can work with one consistent shape.
  */
 import * as api from './index'
+import { tokenStore } from './client'
 
 const memo = new Map()
 
@@ -31,90 +22,92 @@ export function invalidate(prefix) {
   for (const key of memo.keys()) if (key.startsWith(prefix)) memo.delete(key)
 }
 
-/**
- * Finds existing ids by asking for them one by one.
- * Ids are allocated in blocks of 50 per server start, so each block's start is checked
- * and a block is left after a run of misses.
- */
-async function probeIds(fetchOne, { expected = Infinity, blocks = 6, blockSize = 50, chunk = 10, missLimit = 10 } = {}) {
-  const found = new Map()
-  for (let b = 0; b < blocks; b++) {
-    const base = b * blockSize
-    let offset = 1
-    let misses = 0
-    while (offset <= blockSize) {
-      const count = Math.min(chunk, blockSize - offset + 1)
-      const ids = Array.from({ length: count }, (_, i) => base + offset + i)
-      const results = await Promise.all(
-        ids.map((id) =>
-          fetchOne(id).then(
-            (data) => [id, data],
-            () => [id, null],
-          ),
-        ),
-      )
-      for (const [id, data] of results) {
-        if (data) {
-          found.set(id, data)
-          misses = 0
-        } else {
-          misses++
-        }
-      }
-      if (found.size >= expected) return found
-      if (misses >= missLimit) break
-      offset += count
-    }
-  }
-  return found
-}
-
-/** The public business list. Every business carries its own `id`. */
+/** Every active business. The endpoint only returns active ones, so it sends no status. */
 export function publicBusinesses() {
-  return cached('businesses', 60_000, async () => (await api.publicApi.businesses()) ?? [])
-}
-
-/** Every branch the signed-in user can open, keyed by id. */
-function allBranches() {
-  return cached('branches:all', 5 * 60_000, async () => {
-    const found = await probeIds((id) => api.branch.get(id))
-    return [...found.values()]
-  })
-}
-
-/** Branches of one business. Uses the owner endpoint when allowed, otherwise discovery. */
-export function branchesOfBusiness(businessId) {
-  return cached(`branches:${businessId}`, 5 * 60_000, async () => {
-    try {
-      const page = await api.business.branches(businessId, { pageNo: 0, size: 100 })
-      return page?.content ?? []
-    } catch (err) {
-      if (err?.status !== 403) throw err
-      const all = await allBranches()
-      return all.filter((b) => Number(b.businessId) === Number(businessId))
+  return cached('businesses', 60_000, async () => {
+    const all = []
+    let pageNo = 0
+    let totalPages = 1
+    while (pageNo < totalPages) {
+      const page = await api.business.all({ pageNo })
+      all.push(...(page?.content ?? []))
+      totalPages = page?.totalPages ?? 0
+      pageNo++
     }
+    return all.map((b) => ({ ...b, status: 'ACTIVE' }))
   })
+}
+
+/** One active business with its branches and services. */
+export function publicBusiness(id) {
+  return cached(`business:${id}`, 60_000, async () => ({ ...(await api.business.get(id)), status: 'ACTIVE' }))
 }
 
 /**
- * A branch's services with their ids.
- * The branch carries `serviceIds` and its services endpoint returns the same list in the same order.
+ * Branches of an active business: { id, name, services, address?, phoneNumber? }.
+ * The address and phone come from an endpoint that needs a signed-in user.
  */
-export function branchServices(branchId) {
-  return cached(`branch-services:${branchId}`, 60_000, async () => {
-    const [detail, list] = await Promise.all([api.branch.get(branchId), api.branch.services(branchId)])
-    const ids = detail?.serviceIds ?? []
-    const services = list?.serviceResponse ?? []
-    return services.map((s, i) => ({ ...s, id: s.id ?? ids[i] ?? null }))
+export function branchesOfBusiness(businessId) {
+  const signedIn = !!tokenStore.get()
+  return cached(`branches:${businessId}:${signedIn}`, 60_000, async () => {
+    const biz = await publicBusiness(businessId)
+    return Promise.all(
+      (biz.branchServiceList ?? []).map(async (b) => {
+        const contact = signedIn ? await api.branch.get(b.id).catch(() => null) : null
+        return {
+          id: b.id,
+          name: b.name,
+          services: b.serviceResponse ?? [],
+          address: contact?.address,
+          phoneNumber: contact?.phoneNumber,
+        }
+      }),
+    )
   })
 }
 
-/** The full service catalogue with ids (business accounts). */
-export function servicesWithIds() {
-  return cached('services:ids', 30_000, async () => {
-    const list = (await api.service.all()) ?? []
-    if (list.every((s) => s.id != null)) return list
-    const found = await probeIds((id) => api.service.get(id), { expected: list.length })
-    return [...found.entries()].map(([id, s]) => ({ ...s, id })).sort((a, b) => a.id - b.id)
-  })
+/** Lists each service once, however many branches offer it. */
+export function menuOf(branches) {
+  const byId = new Map()
+  for (const b of branches) for (const s of b.services) byId.set(s.id, s)
+  return [...byId.values()]
+}
+
+/** The menu across an owner's branches. Works while the business is paused too. */
+export async function ownMenu(businessId) {
+  const page = await api.business.branches(businessId, { size: 100 })
+  const lists = await Promise.all((page?.content ?? []).map((b) => api.branch.services(b.id)))
+  return menuOf(lists.map((l) => ({ services: l?.serviceResponse ?? [] })))
+}
+
+/**
+ * One of the owner's businesses, with a status.
+ * The detail endpoint only finds active businesses, so a 404 for one that is in the owner's list means it's paused.
+ */
+export async function ownBusiness(id) {
+  try {
+    return { ...(await api.business.getOwn(id)), status: 'ACTIVE' }
+  } catch (err) {
+    if (err?.status !== 404) throw err
+    const paused = ((await api.business.mine()) ?? []).find((b) => Number(b.id) === Number(id))
+    if (!paused) throw err
+    return { ...paused, status: 'INACTIVE' }
+  }
+}
+
+/** All of the owner's businesses with their status, newest first. */
+export async function ownBusinesses() {
+  const list = (await api.business.mine()) ?? []
+  const full = await Promise.all(
+    list.map((b) =>
+      api.business.getOwn(b.id).then(
+        () => ({ ...b, status: 'ACTIVE' }),
+        (err) => {
+          if (err?.status !== 404) throw err
+          return { ...b, status: 'INACTIVE' }
+        },
+      ),
+    ),
+  )
+  return full.sort((a, b) => b.id - a.id)
 }

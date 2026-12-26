@@ -71,10 +71,13 @@ public class BranchService implements IBranchService {
     @Override
     @Transactional
     public BranchDto updateBranch(BranchDto branchDto) {
-        Business business = businessRepo.findById(branchDto.businessId()).orElseThrow(() -> BusinessException.notFoundException("Business not found " + branchDto.businessId() ));
         List<BService> serviceList = serviceRepo.findAllById(branchDto.serviceIds());
-        Branch saved = repo.save(mapper.toBranch(branchDto, business, serviceList));
-        return mapper.toBranchDto(saved);
+        Branch branch = repo.findById(branchDto.id()).orElseThrow(() -> BusinessException.notFoundException("Branch not found"));
+        branch.setName(branchDto.name());
+        branch.setAddress(branchDto.address());
+        branch.setPhoneNumber(branchDto.phoneNumber());
+        branch.setServiceList(serviceList);
+        return mapper.toBranchDto(repo.save(branch));
     }
 
     @Override
