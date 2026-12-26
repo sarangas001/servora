@@ -28,7 +28,7 @@ public interface IUserRepo extends JpaRepository<User, Integer> {
             " FROM User u WHERE u.id =:id")
     Optional<PublicUserDetailsDto> findOthersById(Integer id);
     @Query(value = "SELECT new com.saranga.dto.usersDto.SimpleUserDetailsDto( " +
-            "u.id, u.name, u.profileImageName, u.profileImageType, u.profileData )" +
+            "u.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData )" +
             " FROM User u WHERE " +
             "LOWER(u.firstName) LIKE LOWER(CONCAT('%', :name, '%'))" +
             " OR LOWER(u.lastName) LIKE LOWER(CONCAT('%', :name, '%'))")

@@ -34,6 +34,8 @@ public class UserService implements IUserService {
 
     @Autowired
     private IUserRepo repo;
+
+    @Autowired
     private IBusinessRepo businessRepo;
 
     @Autowired

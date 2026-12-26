@@ -14,6 +14,6 @@ public interface IBusinessService {
     BusinessFullDetailsDto getActiveFullDetailsBusiness(Integer id);
     List<BusinessDto> getAllOwnBusinessDetails();
     BusinessFullDetailsDto getOwnBusinessDetails(Integer id);
-    BusinessDto updateBusinessDetails(Integer id, @Valid BusinessDto businessDto);
+    String updateBusinessDetails(Integer id, @Valid BusinessDto businessDto);
     String changeTheStatusOfBusiness(Integer businessId, String status);
 }

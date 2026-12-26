@@ -20,15 +20,18 @@ import java.util.Optional;
 
 @Repository
 public interface IBusinessRepo extends JpaRepository<Business, Integer> {
+    @Query(value = "SELECT new com.saranga.dto.businessDtos.BusinessDetailsDto( " +
+            " b.id, b.name, b.description, u.id, CONCAT(u.firstName, ' ',  u.lastName) , u.profileImageName, u.profileImageType, u.profileData ) " +
+            " FROM Business b JOIN b.user u WHERE b.status =:status")
     Page<BusinessDetailsDto> findByStatus(Status status, PageRequest pageable);
 
     @Query(value = "SELECT new com.saranga.dto.businessDtos.BusinessFullDetailsDto(" +
             " b.id, b.name, b.description, b.email, b.address, b.phoneNumber," +
-            " u.id, u.name, u.profileImageName, u.profileImageType, u.profileData )" +
-            " FROM Business b JOIN b.User u WHERE b.id =:id AND b.status =:status")
+            " u.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData )" +
+            " FROM Business b JOIN b.user u WHERE b.id =:id AND b.status =:status")
     Optional<BusinessFullDetailsDto> fetchActiveFullDetailsBusiness(Integer id, Status status);
 
-    List<BusinessDto> findAllByUser(Integer userId);
+    List<BusinessDto> findAllByUser_Id(Integer userId);
     List<BusinessStatusDto> findAllByUser(User user);
 
     @Modifying
@@ -45,46 +48,6 @@ public interface IBusinessRepo extends JpaRepository<Business, Integer> {
             "           b.address = :#{#dto.address}," +
             "           b.phoneNumber = :#{#dto.phoneNumber}" +
             "       WHERE b.id = :id")
-    Optional<BusinessDto> updateBusinessDto(Integer id, BusinessDto dto);
+    void updateBusinessDto(Integer id, BusinessDto dto);
 
-//    Page<BusinessDetailsDto> findByStatus(Status status, PageRequest pageable);
-//
-//    List<BusinessStatusDto> findAllByUser(User user);
-//    @Modifying
-//    @Transactional
-//    @Query(value = "UPDATE Business b SET b.status= :status WHERE b.id= :id")
-//    void updateStatus(Integer id, Status status);
-//
-//    @Query("SELECT new com.saranga.dto.businessDtos.BusinessDetailsDto(" +
-//            "b.id, b.name, b.description, b.email, b.address, b.phoneNumber, " +
-//            "u.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData) " +
-//            "FROM Business b JOIN b.user u WHERE b.id = :id AND b.status = :status")
-//    Optional<BusinessDetailsDto> fetchByIdToBusinessDetailsDto(Integer id, Status status);
-//
-//    @Query(
-//            value = "SELECT new com.saranga.dto.businessDtos.BusinessAllDetailsDto(" +
-//                    " b.id, b.name, b.description, b.status, b.address, b.createdAt) " +
-//                    " FROM Business b JOIN b.user u WHERE u.id =:id"
-//    )
-//    List<BusinessAllDetailsDto> fetchOwnAllBusinessByUserId(Integer id);
-//
-//    @Query(
-//            value = "SELECT new com.saranga.dto.businessDtos.BusinessAllDetailsDto( " +
-//                    "b.id, b.name, b.description, b.email, b.address, b.phoneNumber) " +
-//                    "FROM Business b WHERE id =:id"
-//    )
-//    Optional<BusinessAllDetailsDto> fetchOwnBusinessById(Integer id);
-//
-//    @Transactional
-//    @Modifying(clearAutomatically = true)
-//    @Query("""
-//        UPDATE Business b
-//        SET b.name = :#{#dto.name},
-//            b.description = :#{#dto.description},
-//            b.email = :#{#dto.email},
-//            b.address = :#{#dto.address},
-//            b.phoneNumber = :#{#dto.phoneNumber}
-//        WHERE b.id = :id
-//    """)
-//    void updateBusinessDetails(Integer id, BusinessAllDetailsDto dto);
 }

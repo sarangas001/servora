@@ -1,47 +1,69 @@
 package com.saranga.controller;
 
+import com.saranga.dto.bookingDtos.BookingNormalDto;
 import com.saranga.dto.bookingDtos.BookingRequestDto;
 import com.saranga.dto.bookingDtos.BookingResponseDto;
-import com.saranga.dto.bookingDtos.RescheduleBookingRequestDto;
+import com.saranga.dto.paymentDto.PaymentDto;
+import com.saranga.dto.paymentDto.PaymentResponseDto;
+import com.saranga.enums.BookingStatus;
 import com.saranga.service.impl.IBookingService;
+import com.saranga.service.impl.IPaymentService;
 import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/booking")
 public class BookingController {
     private final IBookingService service;
+    private final IPaymentService paymentService;
 
-    public BookingController(IBookingService service) {
+    public BookingController(IBookingService service, IPaymentService paymentService) {
         this.service = service;
+        this.paymentService = paymentService;
+    }
+    // <------------> BOOKING <------------->
+    // <------------> Customer <------------->
+    @PostMapping("/customer/add")
+    @Operation(summary = "Customer request the booking", description = "1 Step , Customer request the booking to business")
+    public ResponseEntity<String> addRequestBooking(@RequestBody @Valid BookingRequestDto dto)
+    {
+        return new ResponseEntity<>(service.requestTheBooking(dto), HttpStatus.OK);
     }
 
-    @PostMapping("/add")
-    @Operation(summary = "Create a booking", description = "Create a booking , business need to accept the booking")
-    public ResponseEntity<BookingResponseDto> createBooking(@RequestBody BookingRequestDto bookingDto)
+    // <------------> BUSINESS <------------->
+    @PatchMapping("/business/{id}")
+    @Operation(summary = "Business accepted or rejected the booking", description = "2 Step , Business accepted or rejected the booking")
+    public ResponseEntity<String> changeStatusBooking( @PathVariable("id") Integer id,@RequestParam("status") BookingStatus status)
     {
-        // public give what he/she is like service and click the booking
-        return new ResponseEntity<>(service.createBooking(bookingDto), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.changeStatusBooking(id,status), HttpStatus.OK);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<BookingResponseDto> getBooking(@PathVariable("id") Integer id)
+    // <------------> Customer <------------->
+    @PostMapping("/customer/pay")
+    @Operation(summary = "Customer need to pay completed booking", description = "3 Step , Customer need to pay completed booking")
+    public ResponseEntity<PaymentResponseDto> paymentBooking(@RequestBody PaymentDto dto)
     {
-        return new ResponseEntity<>(service.getBooking(id), HttpStatus.CREATED);
+        return new ResponseEntity<>(paymentService.paymentBooking(dto), HttpStatus.OK);
     }
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<String> changeTheBookingStatus(@PathVariable("id") Integer id, @RequestParam("status") String status)
+    // <------------> Customer <------------->
+    @GetMapping("/customer/get-all")
+    @Operation(summary = "Customer get all he booking", description = "Customer can see all the bookings")
+    public ResponseEntity<List<BookingNormalDto>> getAllBookingForCustomer()
     {
-        return new ResponseEntity<>(service.changeStatus(id, status), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.getCustomerOwnBookings(), HttpStatus.OK);
     }
 
-    @PutMapping("/reschedule")
-    public ResponseEntity<String> rescheduleTheBookings(@RequestBody RescheduleBookingRequestDto requestDto)
+    @GetMapping("/customer/get/{id}")
+    @Operation(summary = "Customer get a booking", description = "Customer can see a booking, frontend can edit bookings only a BookingStatus = REQUESTED")
+    public ResponseEntity<BookingResponseDto> getBookingDetailsForCustomer(@PathVariable("id") Integer id)
     {
-        return new ResponseEntity<>(service.resheduleBookings(requestDto), HttpStatus.CREATED);
+        return new ResponseEntity<>(service.getOwnBookingDetails(id), HttpStatus.OK);
     }
 
 }

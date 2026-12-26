@@ -1,5 +1,6 @@
 package com.saranga.entity;
 
+import com.saranga.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -20,6 +21,7 @@ public class Branch {
     private String name;
     private String address;
     private String phoneNumber;
+    private Status status = Status.ACTIVE;
     @ManyToOne(fetch = FetchType.LAZY)
     private Business business;
     @ManyToMany

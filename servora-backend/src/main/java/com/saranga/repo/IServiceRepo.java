@@ -26,50 +26,8 @@ public interface IServiceRepo extends JpaRepository<BService, Integer> {
     @EntityGraph(attributePaths = "serviceCategory")
     List<BService> findAll();
 
-    @Query(
-            value = """
-                    select new com.saranga.dto.serviceDto.ServiceResponseDto(
-                    s.id, s.name, s.description, s.price, s.duration, s.status, c.id, c.name)
-                    from BService s join s.businessList b left join s.serviceCategory c where b.id = :id
-                    """,
-            countQuery = "select count(s) from BService s join s.businessList b where b.id = :id"
-    )
-    Page<ServiceResponseDto> findByBusinessList_Id(Integer id, Pageable pageable);
-
     Optional<BService> findByIdAndStatus(Integer id, Status status);
 
     List<BService> findAllByStatus(Status status);
 
-    @Query(
-            value = "SELECT new com.saranga.dto.serviceDto.ServiceResponseDto( " +
-                    " s.id, s.name, s.description, s.price, s.duration, s.status, c.id, c.name)" +
-                    " FROM BService s JOIN s.serviceCategory c JOIN s.businessList b WHERE b.id =:id"
-    )
-    List<ServiceResponseDto> fetchServiceResponseById(Integer id);
-
-
-    @Transactional
-    @Modifying(clearAutomatically = true)
-    @Query(
-            value = "DELETE FROM bservice_business_list " +
-                    " WHERE business_list_id = :businessId " +
-                    " AND (:hasIds = false OR bservice_id NOT IN (:newIds))"
-            , nativeQuery = true
-    )
-    void deleteRemovedServices(@Param("businessId") Integer id,@Param("newIds") Collection<Integer> newList,@Param("hasIds") boolean hasIds);
-
-    // 2. Insert new service links (PostgreSQL ignores duplicates automatically)
-    @Modifying(clearAutomatically = true)
-    @Query(value = """
-        INSERT INTO bservice_business_list (bservice_id, business_list_id)
-        SELECT s.id, :businessId
-        FROM bservice s
-        WHERE s.id IN (:newIds)
-        AND NOT EXISTS (
-            SELECT 1 FROM bservice_business_list bbl 
-            WHERE bbl.bservice_id = s.id AND bbl.business_list_id = :businessId
-        )
-        """, nativeQuery = true)
-    void addNewServices(@Param("businessId") Integer businessId,
-                        @Param("newIds") Collection<Integer> newIds);
 }

@@ -18,12 +18,11 @@ import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBranchRepo;
 import com.saranga.repo.IBusinessRepo;
 import com.saranga.repo.IServiceRepo;
-import com.saranga.repo.IUserRepo;
 import com.saranga.service.impl.IBusinessService;
-import com.saranga.service.impl.IServiceService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
@@ -57,11 +56,12 @@ public class BusinessService implements IBusinessService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BusinessFullDetailsDto getActiveFullDetailsBusiness(Integer id) {
 
         BusinessFullDetailsDto dto = repo.fetchActiveFullDetailsBusiness(id, Status.ACTIVE).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
 
-        List<Branch> list = branchRepo.findAllByBusiness(id);
+        List<Branch> list = branchRepo.findAllByBusiness_Id(id);
 
         List<BranchServiceListDto> list1 = list.stream().map(
                 b -> new BranchServiceListDto(
@@ -80,7 +80,7 @@ public class BusinessService implements IBusinessService {
     @Override
     public List<BusinessDto> getAllOwnBusinessDetails() {
         Integer userId = UserUtils.getUser().getId();
-        return repo.findAllByUser(userId);
+        return repo.findAllByUser_Id(userId);
     }
 
     @Override
@@ -122,8 +122,9 @@ public class BusinessService implements IBusinessService {
     }
 
     @Override
-    public BusinessDto updateBusinessDetails(Integer id, BusinessDto businessDto) {
-        return repo.updateBusinessDto(id, businessDto).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
+    public String updateBusinessDetails(Integer id, BusinessDto businessDto) {
+        repo.updateBusinessDto(id, businessDto);
+        return "Successfully, updated ";
     }
 
     @Override

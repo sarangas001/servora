@@ -1,4 +1,5 @@
 package com.saranga.enums;
 
-public class BookingStatus {
+public enum BookingStatus {
+    REQUESTED, ACCEPTED, COMPLETED
 }

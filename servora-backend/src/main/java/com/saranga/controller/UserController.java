@@ -57,14 +57,6 @@ public class UserController
         return new ResponseEntity<>(service.updateUser(user), HttpStatus.CREATED);
     }
 
-    // <-------------> CUSTOMER <----------->
-    @GetMapping("/bookings")
-    @Operation(summary = "get all my bookings", description = "get all my bookings to give to frontend")
-    public ResponseEntity<PageResponseDto<BookingResponseDto>> getMyBookings(@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
-    {
-        return new ResponseEntity<>(bookingService.getMyBookings(pageNo, size), HttpStatus.OK);
-    }
-
     // <-------------> BUSINESS <----------->
     @GetMapping("/names")
     @Operation(summary = "get all the users", description = "Get users by their name to added to business as a branch")

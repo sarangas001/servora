@@ -1,4 +1,6 @@
 package com.saranga.dto.employeeDto;
 
-public class EmployeeFullDetailsDto {
+public record EmployeeFullDetailsDto
+        (Integer branchId, String name, String address, Integer BusinessId, String BusinessName, String BusinessDescription )
+{
 }

@@ -73,7 +73,7 @@ public class BusinessController {
     // Update have 2 steps - 1
     @PutMapping("/own/{id}")
     @Operation(summary = "Only Businessman can update own business details", description = " Step - 1, frontend can see own business details, then Businessman can update own only business business details,")
-    public ResponseEntity<BusinessDto> updateBusinessDetails(@PathVariable("id") Integer id, @Valid @RequestBody BusinessDto businessDto)
+    public ResponseEntity<String> updateBusinessDetails(@PathVariable("id") Integer id, @Valid @RequestBody BusinessDto businessDto)
     {
         return new ResponseEntity<>(service.updateBusinessDetails(id,businessDto) , HttpStatus.CREATED);
     }
