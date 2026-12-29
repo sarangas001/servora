@@ -108,7 +108,8 @@ public class BranchService implements IBranchService {
 
     @Override
     public String updateOwnBranchStatus(Integer id, String status) {
-        utils.findOwner(id);
+        if (!repo.existsByIdAndBusiness_User_Id(id, UserUtils.getUser().getId()))
+            throw ApiException.notFound("Branch not found");
         repo.updateStatusById(id, status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
         return "Successfully, Updated branch the status";
     }

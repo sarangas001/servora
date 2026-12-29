@@ -43,6 +43,11 @@ public class BookingService implements IBookingService {
     @Override
     @Transactional
     public String requestTheBooking(BookingRequestDto dto) {
+
+        if (LocalDateTime.of(dto.date(), dto.startTime()).isBefore(LocalDateTime.now())) {
+            throw ApiException.badRequest("The start time has already passed");
+        }
+
         Integer userId = UserUtils.getUser().getId();
 
         Branch branch = branchRepo.findWithLockByIdAndBusiness_Id(dto.branchId(), dto.businessId()).orElseThrow(() -> ApiException.notFound("Invalid Branch"));
@@ -80,7 +85,7 @@ public class BookingService implements IBookingService {
             throw ApiException.conflict("This time is already booked");
 
         // mapping to Booking
-         Booking booking = new Booking("BK-" + UUID.randomUUID().toString().substring(0,6),
+         Booking booking = new Booking("BK-" + UUID.randomUUID().toString(),
                 BookingStatus.REQUESTED,
                 dto.date(), dto.startTime(), endTime,
                 dto.specialNote(), LocalDateTime.now(),
