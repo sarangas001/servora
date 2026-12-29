@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface IPaymentRepo extends JpaRepository<Payment, Integer> {
+    boolean existsByBooking_Id(Integer bookingId);
 }

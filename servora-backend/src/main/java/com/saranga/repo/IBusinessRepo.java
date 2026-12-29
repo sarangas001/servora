@@ -50,4 +50,6 @@ public interface IBusinessRepo extends JpaRepository<Business, Integer> {
             "       WHERE b.id = :id")
     void updateBusinessDto(Integer id, BusinessDto dto);
 
+    @Query(value = "SELECT u.id FROM Business b JOIN b.user u WHERE b.id =:id")
+    Optional<Integer> fetchBusinessOwner(Integer id);
 }

@@ -8,7 +8,8 @@ import { Button, Empty, ErrorState, FormError, Modal, Page, Skeleton, Tabs } fro
 import { stagger } from '../../lib/motion'
 import { useToast } from '../../components/Toast'
 import Ticket from '../../components/Ticket'
-import { date, fromMinutes, isoDate, money, toDate } from '../../lib/format'
+import { bookingStatus } from '../../lib/bookings'
+import { date, isoDate, money, toDate } from '../../lib/format'
 import { useAsync } from '../../lib/useAsync'
 
 /** Bookings paid from this device: the booking list doesn't say whether a booking has been paid. */
@@ -30,15 +31,9 @@ function usePaid(userId) {
   return [ids, add]
 }
 
-const STATUS = {
-  REQUESTED: { label: 'Requested', tone: 'muted' },
-  ACCEPTED: { label: 'Accepted', tone: 'ok' },
-  COMPLETED: { label: 'Completed', tone: 'past' },
-}
-
 function statusOf(b, paid) {
   if (b.status === 'COMPLETED' && paid.has(b.id)) return { label: 'Paid', tone: 'ok' }
-  return STATUS[b.status] ?? { label: b.status ?? 'Unknown', tone: 'muted' }
+  return bookingStatus(b.status)
 }
 
 function BookingRow({ b, status, onOpen, onPay }) {
@@ -96,18 +91,11 @@ function PayDialog({ booking, onClose, onPaid }) {
   const pay = async () => {
     setBusy(true)
     setError(null)
-    const now = new Date()
     try {
-      await api.booking.pay({
-        bookingId: booking.id,
-        amount: booking.totalPrice ?? 0,
-        status: 'ACTIVE',
-        paidAt: `${isoDate(now)}T${fromMinutes(now.getHours() * 60 + now.getMinutes())}`,
-      })
+      await api.booking.pay(booking.id)
       onPaid(booking)
     } catch (err) {
-      // One payment per booking: a second one breaks a database rule, which the server reports as a 400.
-      setError(err?.status === 400 ? "The payment wasn't recorded. This booking may already be paid." : errorMessage(err))
+      setError(errorMessage(err))
       setBusy(false)
     }
   }

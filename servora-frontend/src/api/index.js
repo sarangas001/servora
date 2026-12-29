@@ -71,11 +71,19 @@ export const category = {
   remove: (id) => request(`/api/category/admin/${id}`, { method: 'DELETE' }),
 }
 
-/* Customer bookings: REQUESTED → ACCEPTED → COMPLETED, then the customer pays. */
+/* REQUESTED → ACCEPTED → COMPLETED, then the customer pays. */
 export const booking = {
+  /* Customer */
   /** Answers with the booking reference as plain text. */
   create: (dto) => request('/api/booking/customer/add', { method: 'POST', body: dto }),
   mine: () => request('/api/booking/customer/get-all'),
   get: (id) => request(`/api/booking/customer/get/${id}`),
-  pay: (dto) => request('/api/booking/customer/pay', { method: 'POST', body: dto }),
+  /** The server sets the amount, status and time itself. */
+  pay: (id) => request(`/api/booking/customer/pay/${id}`, { method: 'POST' }),
+
+  /* Business owner */
+  /** `status` and `date` (yyyy-mm-dd) are optional filters. At most 50 per page. */
+  forBranch: (branchId, { status, date, pgNo = 0, size = 10 } = {}) =>
+    request(`/api/booking/business/${branchId}`, { params: { status, date, pgNo, size } }),
+  setStatus: (id, status) => request(`/api/booking/business/${id}`, { method: 'PATCH', params: { status } }),
 }

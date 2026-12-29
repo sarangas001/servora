@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { motion } from 'motion/react'
-import { ArrowLeft, Clock, ExternalLink, GitBranch, Info, Mail, MapPin, Pencil, Phone, Plus, Sparkles, Store } from 'lucide-react'
+import { ArrowLeft, CalendarClock, Clock, ExternalLink, GitBranch, Info, Mail, MapPin, Pencil, Phone, Plus, Sparkles, Store } from 'lucide-react'
 import * as api from '../../api'
 import { errorMessage } from '../../api/client'
 import { invalidate, ownBusiness, ownMenu } from '../../api/discovery'
+import BranchBookings from '../../components/BranchBookings'
 import { BranchForm, BusinessForm } from '../../components/forms'
 import { Button, Empty, ErrorState, Modal, Monogram, Page, Pagination, Skeleton, StatusBadge, Switch, Tabs } from '../../components/ui'
 import { stagger } from '../../lib/motion'
@@ -267,6 +268,7 @@ export default function BusinessManage() {
         onChange={setTab}
         tabs={[
           { value: 'branches', label: 'Branches', icon: GitBranch },
+          { value: 'bookings', label: 'Bookings', icon: CalendarClock },
           { value: 'services', label: 'Service menu', icon: Sparkles },
           { value: 'details', label: 'Details', icon: Info },
         ]}
@@ -274,6 +276,7 @@ export default function BusinessManage() {
 
       <div className="tab-body">
         {tab === 'branches' && <BranchesTab businessId={id} />}
+        {tab === 'bookings' && <BranchBookings businessId={id} />}
         {tab === 'services' && <ServicesTab businessId={id} onManageBranches={() => setTab('branches')} />}
         {tab === 'details' && (
           <div className="card card--pad">

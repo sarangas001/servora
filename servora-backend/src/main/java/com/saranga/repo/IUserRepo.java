@@ -24,7 +24,7 @@ public interface IUserRepo extends JpaRepository<User, Integer> {
     Optional<Integer> findTokenVersion(@Param("id") Integer id);
 
     @Query(value = "SELECT new com.saranga.dto.usersDto.PublicUserDetailsDto(" +
-            "u.id, u.firstName, u.lastName, u.email, u.profileImageName, u.dateOfBirth, u.profileImageType, u.profileData)"+
+            "u.id, u.firstName, u.lastName, u.profileImageName, u.profileImageType, u.profileData)"+
             " FROM User u WHERE u.id =:id")
     Optional<PublicUserDetailsDto> findOthersById(Integer id);
     @Query(value = "SELECT new com.saranga.dto.usersDto.SimpleUserDetailsDto( " +
