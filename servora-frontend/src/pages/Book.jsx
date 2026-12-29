@@ -103,7 +103,7 @@ export default function Book() {
         branchId: Number(branchId),
         date: day,
         startTime: fromMinutes(slot),
-        specialNote: note.trim() || 'No note', // the server rejects a blank note
+        specialNote: note.trim(),
         serviceId: chosen.map((s) => s.id),
       })
       setDone({ ...preview, reference })

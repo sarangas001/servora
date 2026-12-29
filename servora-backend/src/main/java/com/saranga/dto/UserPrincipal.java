@@ -1,6 +1,7 @@
 package com.saranga.dto;
 
 import com.saranga.entity.User;
+import com.saranga.enums.Status;
 import com.saranga.enums.UserRole;
 import org.jspecify.annotations.Nullable;
 import org.springframework.security.core.GrantedAuthority;
@@ -40,6 +41,12 @@ public class UserPrincipal implements UserDetails {
     @Override
     public String getUsername() {
         return user.getEmail();
+    }
+
+    @Override
+    public boolean isEnabled()
+    {
+        return user.getStatus() != Status.INACTIVE;
     }
 
     /** From a verified JWT: no database access, no password. */

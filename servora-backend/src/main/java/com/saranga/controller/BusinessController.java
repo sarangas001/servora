@@ -103,7 +103,7 @@ public class BusinessController {
     }
 
     @PatchMapping("/{id}/{status}")
-    @Operation(summary = "Only Businessman and can update Status business", description = "Only Businessman and can update Status business")
+    @Operation(summary = "Only Businessman and admin can update Status business", description = "Only Businessman and admin can update Status business")
     public ResponseEntity<String> changeTheStatusOfBusiness(@PathVariable("id") Integer businessId, @PathVariable("status") String status)
     {
         return new ResponseEntity<>(service.changeTheStatusOfBusiness(businessId, status) , HttpStatus.OK);

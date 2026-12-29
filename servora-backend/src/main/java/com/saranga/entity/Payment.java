@@ -1,5 +1,6 @@
 package com.saranga.entity;
 
+import com.saranga.enums.PaymentStatus;
 import com.saranga.enums.Status;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -19,12 +20,12 @@ public class Payment {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Integer id;
     private Double amount;
-    private Status status;
+    private PaymentStatus status;
     private LocalDateTime paidAt;
     @OneToOne
     private Booking booking;
 
-    public Payment(Double amount, Status status, LocalDateTime paidAt, Booking booking) {
+    public Payment(Double amount, PaymentStatus status, LocalDateTime paidAt, Booking booking) {
         this.amount = amount;
         this.status = status;
         this.paidAt = paidAt;

@@ -28,12 +28,14 @@ public class Business {
     @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
-    public Business( String name, String description, String email, String address, String phoneNumber, Status status) {
+    public Business(String name, String description, String email, String address, String phoneNumber, Status status, LocalDateTime createdAt, User user) {
         this.name = name;
         this.description = description;
         this.email = email;
         this.address = address;
         this.phoneNumber = phoneNumber;
         this.status = status;
+        this.createdAt = createdAt;
+        this.user = user;
     }
 }

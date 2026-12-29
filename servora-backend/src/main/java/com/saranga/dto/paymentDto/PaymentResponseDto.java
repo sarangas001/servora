@@ -2,6 +2,7 @@ package com.saranga.dto.paymentDto;
 
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.Booking;
+import com.saranga.enums.PaymentStatus;
 import com.saranga.enums.Status;
 import jakarta.persistence.OneToOne;
 
@@ -13,7 +14,7 @@ public record PaymentResponseDto
         (
                 Integer id,
                 Double amount,
-                Status status,
+                PaymentStatus status,
                 LocalDateTime paidAt,
                 Integer bookingId,
                 String refernce,

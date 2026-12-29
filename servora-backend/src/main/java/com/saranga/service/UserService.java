@@ -23,6 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -160,6 +161,7 @@ public class UserService implements IUserService {
     }
 
     @Override
+    @Transactional
     public String inActiveTheUser(Integer id) {
         User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
 
@@ -168,7 +170,7 @@ public class UserService implements IUserService {
         if (!list.isEmpty()) list.forEach(b -> businessRepo.updateStatusById(b.id(),Status.INACTIVE));
 
         user.setStatus(Status.INACTIVE);
-        repo.save(user);
+        saveAndSignOutEverywhere(user);
 
         return "Successfully, Inactive your account, All the business";
     }

@@ -85,7 +85,6 @@ public class SecurityConfig {
                                 authenticationEntryPoint(JsonAuthHandlers.unauthorized())
                                 .accessDeniedHandler(JsonAuthHandlers.forbidden())
                 )
-                .httpBasic(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
                 .authenticationProvider(authenticationProvider())
