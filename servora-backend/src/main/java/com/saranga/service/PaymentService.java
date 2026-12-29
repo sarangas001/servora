@@ -8,6 +8,8 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.Booking;
 import com.saranga.entity.Payment;
 import com.saranga.enums.BookingStatus;
+import com.saranga.enums.PaymentStatus;
+import com.saranga.enums.Status;
 import com.saranga.exception.ApiException;
 import com.saranga.exception.BusinessException;
 import com.saranga.repo.IBookingRepo;
@@ -17,6 +19,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -32,19 +35,30 @@ public class PaymentService implements IPaymentService {
 
     @Override
     @Transactional
-    public PaymentResponseDto paymentBooking(PaymentDto dto) {
+    public PaymentResponseDto paymentBooking(Integer bookingId) {
 
-        Booking booking = bookingRepo.getReferenceById(dto.bookingId());
+        Booking booking = bookingRepo.getReferenceById(bookingId);
 
-        BookingResponseDto bookingDto = bookingRepo.findDetailsById(dto.bookingId()).orElseThrow(() -> BusinessException.notFoundException("Booking not found" + dto.bookingId()));
-        List<ServiceResponseDto> serviceList = bookingRepo.findServiceDtoById(dto.bookingId());
-
-        if (!bookingRepo.existsByIdAndStatus(dto.bookingId(), BookingStatus.COMPLETED))
+        // Check the booking customer
+        if (!booking.getCustomer().getId().equals(UserUtils.getUser().getId()))
         {
-            throw new ApiException(HttpStatus.CONFLICT, "Booking is not completed yet");
+            throw ApiException.notFound("Authorization pricing");
         }
 
-        Payment payment = new Payment(dto.amount(), dto.status(), dto.paidAt(), booking);
+        BookingResponseDto bookingDto = bookingRepo.findDetailsById(bookingId).orElseThrow(() -> BusinessException.notFoundException("Booking not found" + bookingId));
+        List<ServiceResponseDto> serviceList = bookingRepo.findServiceDtoById(bookingId);
+
+        if (!bookingRepo.existsByIdAndStatus(bookingId, BookingStatus.COMPLETED))
+        {
+            throw ApiException.conflict("Booking is not completed yet");
+        }
+
+        // Check whether its already paid or not
+        if (!repo.existsByBooking_Id(bookingId)) {
+            throw ApiException.conflict("Payment is already paid");
+        }
+
+        Payment payment = new Payment(bookingDto.getTotalPrice(), PaymentStatus.PAID, LocalDateTime.now(), booking);
         Payment savedPay = repo.save(payment);
 
         return new PaymentResponseDto(savedPay.getId(), savedPay.getAmount(), savedPay.getStatus(), savedPay.getPaidAt(),

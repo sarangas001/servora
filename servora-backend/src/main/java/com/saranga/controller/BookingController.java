@@ -44,11 +44,11 @@ public class BookingController {
     }
 
     // <------------> Customer <------------->
-    @PostMapping("/customer/pay")
+    @PostMapping("/customer/pay/{bookingId}")
     @Operation(summary = "Customer need to pay completed booking", description = "3 Step , Customer need to pay completed booking")
-    public ResponseEntity<PaymentResponseDto> paymentBooking(@RequestBody PaymentDto dto)
+    public ResponseEntity<PaymentResponseDto> paymentBooking(@PathVariable("bookingId") Integer bookingId)
     {
-        return new ResponseEntity<>(paymentService.paymentBooking(dto), HttpStatus.OK);
+        return new ResponseEntity<>(paymentService.paymentBooking(bookingId), HttpStatus.OK);
     }
 
     // <------------> Customer <------------->
