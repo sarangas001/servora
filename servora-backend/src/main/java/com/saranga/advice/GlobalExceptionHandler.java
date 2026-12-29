@@ -59,12 +59,6 @@ public class GlobalExceptionHandler {
         return build(ex.getStatus(), ex.getMessage());
     }
 
-    @ExceptionHandler(DisabledException.class)
-    public ResponseEntity<ApiError> handleDisabledException(DisabledException ex)
-    {
-        return build(HttpStatus.UNAUTHORIZED, "User account is inactive");
-    }
-
     @ExceptionHandler({BadCredentialsException.class, DisabledException.class})
     public ResponseEntity<ApiError> handleBadLogin(Exception ex) {
         return build(HttpStatus.UNAUTHORIZED, "Email or password is incorrect.");

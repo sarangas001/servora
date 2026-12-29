@@ -5,10 +5,12 @@ import com.saranga.dto.branchDto.FlatBranchServiceDto;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
 import com.saranga.enums.Status;
+import jakarta.persistence.LockModeType;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -39,4 +41,9 @@ public interface IBranchRepo extends JpaRepository<Branch, Integer> {
     void updateStatusById(Integer id, Status status);
 
     Optional<Branch> findByIdAndBusiness_id(@NotNull Integer integer, @NotNull Integer integer1);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Branch> findWithLockByIdAndBusiness_Id(Integer id, Integer businessId);
+
+    boolean existsByIdAndBusiness_User_Id(Integer branchId, Integer ownerId);
 }

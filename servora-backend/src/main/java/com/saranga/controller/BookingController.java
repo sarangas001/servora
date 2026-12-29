@@ -1,5 +1,6 @@
 package com.saranga.controller;
 
+import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.bookingDtos.BookingNormalDto;
 import com.saranga.dto.bookingDtos.BookingRequestDto;
 import com.saranga.dto.bookingDtos.BookingResponseDto;
@@ -10,10 +11,14 @@ import com.saranga.service.impl.IBookingService;
 import com.saranga.service.impl.IPaymentService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -41,6 +46,19 @@ public class BookingController {
     public ResponseEntity<String> changeStatusBooking( @PathVariable("id") Integer id,@RequestParam("status") BookingStatus status)
     {
         return new ResponseEntity<>(service.changeStatusBooking(id,status), HttpStatus.OK);
+    }
+
+    @GetMapping("/business/{branchId}")
+    @Operation(summary = "Businesses can see their bookings", description = "Business has endpoint to list or open its bookings")
+    public ResponseEntity<PageResponseDto<BookingNormalDto>>  getAllBookings(
+            @PathVariable("branchId") Integer branchId,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(defaultValue = "0") @Min(0) Integer pgNo,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(50) Integer size
+    )
+    {
+        return new ResponseEntity<>(service.getBusinessAllBookings(branchId, status, date, pgNo, size), HttpStatus.OK);
     }
 
     // <------------> Customer <------------->
