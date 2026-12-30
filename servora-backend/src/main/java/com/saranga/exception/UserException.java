@@ -18,7 +18,7 @@ public class UserException extends RuntimeException
 
     public static UserException passwordNotMatched(String message)
     {
-      return new UserException(HttpStatus.NOT_FOUND, message);
+      return new UserException(HttpStatus.BAD_REQUEST, message);
     }
 
     public static UserException imageProcessingException(String message)

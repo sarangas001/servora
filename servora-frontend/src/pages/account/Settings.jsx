@@ -11,7 +11,7 @@ export default function Settings() {
   const { userId, signOutLocal } = useAuth()
   const toast = useToast()
   const navigate = useNavigate()
-  const [pw, setPw] = useState({ next: '', confirm: '' })
+  const [pw, setPw] = useState({ current: '', next: '', confirm: '' })
   const [pwErr, setPwErr] = useState(null)
   const [pwBusy, setPwBusy] = useState(false)
   const [confirmOff, setConfirmOff] = useState(false)
@@ -25,7 +25,7 @@ export default function Settings() {
     setPwBusy(true)
     setPwErr(null)
     try {
-      await api.auth.changePassword(pw.next, pw.confirm)
+      await api.auth.changePassword(pw.current, pw.next, pw.confirm)
       // The server cancels every token on a password change, including this one.
       signOutLocal()
       toast.success('Password changed', 'Sign in with your new password.')
@@ -73,6 +73,13 @@ export default function Settings() {
             </div>
           </div>
           <form className="form-grid" onSubmit={changePassword}>
+            <PasswordInput
+              label="Current password"
+              icon={LockKeyhole}
+              autoComplete="current-password"
+              value={pw.current}
+              onChange={(e) => setPw((p) => ({ ...p, current: e.target.value }))}
+            />
             <div className="form-grid form-grid--2">
               <PasswordInput
                 label="New password"
@@ -91,7 +98,7 @@ export default function Settings() {
             </div>
             <FormError error={pwErr} />
             <div className="form-actions">
-              <Button type="submit" variant="accent" loading={pwBusy} disabled={!pw.next || !pw.confirm}>
+              <Button type="submit" variant="accent" loading={pwBusy} disabled={!pw.current || !pw.next || !pw.confirm}>
                 Update password
               </Button>
             </div>
