@@ -1,25 +1,28 @@
 import { useState } from 'react'
-import { CalendarClock, Check, CheckCheck, GitBranch } from 'lucide-react'
+import { CalendarClock, Check, CheckCheck, GitBranch, X } from 'lucide-react'
 import * as api from '../api'
 import { errorMessage } from '../api/client'
-import { BOOKING_STATUS, bookingStatus } from '../lib/bookings'
+import { BOOKING_STATUS, bookingStatus, isCalledOff } from '../lib/bookings'
 import { money, toDate } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
 import { useToast } from './Toast'
-import { Button, Empty, ErrorState, Input, Pagination, Select, Skeleton } from './ui'
+import { Button, ConfirmDialog, Empty, ErrorState, Input, Pagination, Select, Skeleton } from './ui'
 
 /** What the business can do next with a booking. */
 const NEXT = {
-  REQUESTED: { status: 'ACCEPTED', label: 'Accept', icon: Check, done: 'Booking accepted' },
-  ACCEPTED: { status: 'COMPLETED', label: 'Mark completed', icon: CheckCheck, done: 'Booking completed' },
+  REQUESTED: [
+    { status: 'ACCEPTED', label: 'Accept', icon: Check, variant: 'accent', done: 'Booking accepted' },
+    { status: 'REJECTED', label: 'Reject', icon: X, variant: 'light', done: 'Booking rejected', confirm: true },
+  ],
+  ACCEPTED: [{ status: 'COMPLETED', label: 'Mark completed', icon: CheckCheck, variant: 'accent', done: 'Booking completed' }],
 }
 
 function BookingRow({ b, busy, onMove }) {
   const d = toDate(b.date)
   const status = bookingStatus(b.status)
-  const next = NEXT[b.status]
+  const moves = NEXT[b.status] ?? []
   return (
-    <li className="bk-row">
+    <li className={`bk-row ${isCalledOff(b.status) ? 'is-cancelled' : ''}`}>
       <div className="bk-row__date">
         <span className="bk-row__dow">{d ? d.toLocaleDateString(undefined, { weekday: 'short' }) : '—'}</span>
         <span className="bk-row__day serif">{d ? d.getDate() : '—'}</span>
@@ -37,11 +40,21 @@ function BookingRow({ b, busy, onMove }) {
       <div className="bk-row__side">
         <span className="mono bk-row__price">{money(b.totalPrice)}</span>
       </div>
-      {next && (
+      {moves.length > 0 && (
         <div className="bk-row__actions">
-          <Button size="sm" variant="accent" icon={next.icon} loading={busy} onClick={() => onMove(b, next)}>
-            {next.label}
-          </Button>
+          {moves.map((m) => (
+            <Button
+              key={m.status}
+              size="sm"
+              variant={m.variant}
+              icon={m.icon}
+              loading={busy === m.status}
+              disabled={!!busy}
+              onClick={() => onMove(b, m)}
+            >
+              {m.label}
+            </Button>
+          ))}
         </div>
       )}
     </li>
@@ -56,6 +69,7 @@ export default function BranchBookings({ businessId }) {
   const [date, setDate] = useState('')
   const [page, setPage] = useState(0)
   const [pending, setPending] = useState(null)
+  const [confirming, setConfirming] = useState(null)
 
   const branches = useAsync(() => api.business.branches(businessId, { size: 100 }), [businessId])
   const list = branches.data?.content ?? []
@@ -73,17 +87,20 @@ export default function BranchBookings({ businessId }) {
   }
 
   const move = async (b, next) => {
-    setPending(b.id)
+    setPending({ id: b.id, status: next.status })
     try {
       await api.booking.setStatus(b.id, next.status)
       toast.success(next.done, b.reference)
-      await res.reload()
     } catch (err) {
       toast.error("Couldn't update the booking", errorMessage(err))
-    } finally {
-      setPending(null)
     }
+    // Reload after an error too: the customer may have just cancelled it.
+    setConfirming(null)
+    await res.reload()
+    setPending(null)
   }
+
+  const onMove = (b, next) => (next.confirm ? setConfirming({ b, next }) : move(b, next))
 
   if (branches.loading && !branches.data) return <Skeleton h={112} r={20} />
   if (branches.error) return <ErrorState error={branches.error} onRetry={branches.reload} />
@@ -127,7 +144,7 @@ export default function BranchBookings({ businessId }) {
       ) : (
         <ul className="bk-list">
           {bookings.map((b) => (
-            <BookingRow key={b.id} b={b} busy={pending === b.id} onMove={move} />
+            <BookingRow key={b.id} b={b} busy={pending?.id === b.id ? pending.status : null} onMove={onMove} />
           ))}
         </ul>
       )}
@@ -139,6 +156,17 @@ export default function BranchBookings({ businessId }) {
         onChange={setPage}
         noun="bookings"
       />
+
+      <ConfirmDialog
+        open={!!confirming}
+        onClose={() => setConfirming(null)}
+        onConfirm={() => move(confirming.b, confirming.next)}
+        busy={!!pending}
+        title="Reject this booking?"
+        confirmLabel="Reject booking"
+      >
+        The customer will see it as rejected and the time opens up again. This can't be undone.
+      </ConfirmDialog>
     </>
   )
 }
