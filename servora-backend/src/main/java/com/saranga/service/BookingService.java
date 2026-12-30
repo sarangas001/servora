@@ -16,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
@@ -44,53 +45,19 @@ public class BookingService implements IBookingService {
     @Transactional
     public String requestTheBooking(BookingRequestDto dto) {
 
-        if (LocalDateTime.of(dto.date(), dto.startTime()).isBefore(LocalDateTime.now())) {
-            throw ApiException.badRequest("The start time has already passed");
-        }
+        BookingSlot slot = checkSlot(dto.businessId(), dto.branchId(), dto.serviceId(), dto.date(), dto.startTime(), null);
 
         Integer userId = UserUtils.getUser().getId();
 
-        Branch branch = branchRepo.findWithLockByIdAndBusiness_Id(dto.branchId(), dto.businessId()).orElseThrow(() -> ApiException.notFound("Invalid Branch"));
-
         User user = userRepo.findById(userId).orElseThrow(() -> UserException.userNotFound("User not found"));
-
-        List<BService> serviceList = serviceRepo.findAllById(dto.serviceId());
-
-
-        if (serviceList.size() != new HashSet<>(
-                dto.serviceId()).size() || !branch.getServiceList().containsAll(serviceList)
-        ) throw ApiException.badRequest("Some services are not available at this branch");
-
-        // Check whether business and branch are active, and that every service exists, is active and belongs to the branch
-        if (branch.getBusiness().getStatus().equals(Status.INACTIVE))
-        {
-            throw ApiException.notFound("Business is Invalid");
-        } else if (branch.getStatus().equals(Status.INACTIVE)) {
-            throw ApiException.notFound("Branch is Invalid");
-        } else if (serviceList.stream().anyMatch(s -> s.getStatus().equals(Status.INACTIVE))) {
-            throw ApiException.notFound("Some of the services are Invalid");
-        }
-
-        int duration = serviceList.stream().mapToInt(s -> s.getDuration().toSecondOfDay() / 60).sum();
-        double totalPrice = serviceList.stream().mapToDouble(BService::getPrice).sum();
-        LocalTime endTime = dto.startTime().plusMinutes(duration);
-
-        // Check whether endTime is an after midnight
-        int startMinutes = dto.startTime().toSecondOfDay() / 60;
-        if ( startMinutes + duration >= 24 * 60 )
-            throw ApiException.badRequest("The booking must end before midnight");
-
-        //load the user and services, do your checks, calculate endTim
-        if (repo.existsOverlap(branch.getId(), dto.date(), dto.startTime(), endTime, List.of(BookingStatus.REQUESTED, BookingStatus.ACCEPTED)))
-            throw ApiException.conflict("This time is already booked");
 
         // mapping to Booking
          Booking booking = new Booking("BK-" + UUID.randomUUID().toString(),
                 BookingStatus.REQUESTED,
-                dto.date(), dto.startTime(), endTime,
+                dto.date(), dto.startTime(), slot.endTime(),
                 dto.specialNote(), LocalDateTime.now(),
-                 totalPrice , user,
-                branch, serviceList
+                 slot.totalPrice() , user,
+                slot.branch(), slot.services()
         );
 
         repo.save(booking);
@@ -112,8 +79,15 @@ public class BookingService implements IBookingService {
     }
 
     @Override
+    @Transactional
     public String changeStatusBooking(Integer id, BookingStatus status) {
-        repo.updateStatusById(id,status);
+        Booking booking = repo.findWithLockByIdAndBranch_Business_User_Id(id, UserUtils.getUser().getId())
+                .orElseThrow(() -> ApiException.notFound("Booking not found"));
+
+        if (!booking.getStatus().canTransitionTo(status))
+            throw ApiException.conflict(booking.getStatus() + " -> " + status + "is not allowed");
+
+        booking.setStatus(status);
         return "Successfully, Booking " + status.name();
     }
 
@@ -130,4 +104,78 @@ public class BookingService implements IBookingService {
 
         return new PageResponseDto<>(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }
+
+    @Override
+    @Transactional
+    public String cancelBooking(Integer id) {
+        Booking booking = repo.findWithLockByIdAndCustomer_Id(id, UserUtils.getUser().getId()).orElseThrow(() -> ApiException.notFound("Booking not found"));
+
+        if (booking.getStatus() != BookingStatus.REQUESTED && booking.getStatus() != BookingStatus.ACCEPTED)
+            throw ApiException.conflict(booking.getStatus() + " -> CANCELLED  is not allowed");
+        booking.setStatus(BookingStatus.CANCELLED);
+
+        repo.save(booking);
+        return "Successfully,  canceled the booking";
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public String rescheduleBooking(Integer id, BookingRescheduleDto dto) {
+
+        Booking booking = repo.findWithLockByIdAndCustomer_Id(id, UserUtils.getUser().getId())
+                .orElseThrow(() -> ApiException.notFound("Booking not found"));
+
+        if (booking.getStatus() != BookingStatus.REQUESTED)
+            throw ApiException.conflict("Only a requested booking can be rescheduled");
+
+        List<Integer> servicesIds = booking.getServiceList().stream().map(BService::getId).toList();
+
+        BookingSlot slot = checkSlot(booking.getBranch().getBusiness().getId(), booking.getBranch().getId(), servicesIds, dto.date(), dto.startTime(), booking.getId());
+
+        booking.setDate(dto.date());
+        booking.setStartTime(dto.startTime());
+        booking.setEndTime(slot.endTime());
+
+        return "Successfully, Booking rescheduled";
+    }
+
+    private BookingSlot checkSlot(Integer businessId, Integer branchId, List<Integer> serviceIds,
+                                  LocalDate date, LocalTime startTime, Integer ignoreBookingId) {
+
+        if (LocalDateTime.of(date, startTime).isBefore(LocalDateTime.now()))
+            throw ApiException.badRequest("The start time has already passed");
+
+        // Lock the branch, so two bookings can't take the same time together
+        Branch branch = branchRepo.findWithLockByIdAndBusiness_Id(branchId, businessId)
+                .orElseThrow(() -> ApiException.notFound("Invalid Branch"));
+
+        List<BService> services = serviceRepo.findAllById(serviceIds);
+
+        if (services.size() != new HashSet<>(serviceIds).size()
+                || !branch.getServiceList().containsAll(services))
+            throw ApiException.badRequest("Some services are not available at this branch");
+
+        if (branch.getBusiness().getStatus().equals(Status.INACTIVE))
+            throw ApiException.notFound("Business is Invalid");
+        if (branch.getStatus().equals(Status.INACTIVE))
+            throw ApiException.notFound("Branch is Invalid");
+        if (services.stream().anyMatch(s -> s.getStatus().equals(Status.INACTIVE)))
+            throw ApiException.notFound("Some of the services are Invalid");
+
+        int duration = services.stream().mapToInt(s -> s.getDuration().toSecondOfDay() / 60).sum();
+        double totalPrice = services.stream().mapToDouble(BService::getPrice).sum();
+
+        int startMinutes = startTime.toSecondOfDay() / 60;
+        if (startMinutes + duration >= 24 * 60)
+            throw ApiException.badRequest("The booking must end before midnight");
+
+        LocalTime endTime = startTime.plusMinutes(duration);
+
+        if (repo.existsOverlap(branch.getId(), date, startTime, endTime,
+                List.of(BookingStatus.REQUESTED, BookingStatus.ACCEPTED), ignoreBookingId))
+            throw ApiException.conflict("This time is already booked");
+
+        return new BookingSlot(branch, services, endTime, totalPrice);
+    }
+
 }

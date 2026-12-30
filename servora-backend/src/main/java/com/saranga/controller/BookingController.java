@@ -3,8 +3,8 @@ package com.saranga.controller;
 import com.saranga.dto.PageResponseDto;
 import com.saranga.dto.bookingDtos.BookingNormalDto;
 import com.saranga.dto.bookingDtos.BookingRequestDto;
+import com.saranga.dto.bookingDtos.BookingRescheduleDto;
 import com.saranga.dto.bookingDtos.BookingResponseDto;
-import com.saranga.dto.paymentDto.PaymentDto;
 import com.saranga.dto.paymentDto.PaymentResponseDto;
 import com.saranga.enums.BookingStatus;
 import com.saranga.service.impl.IBookingService;
@@ -82,6 +82,20 @@ public class BookingController {
     public ResponseEntity<BookingResponseDto> getBookingDetailsForCustomer(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getOwnBookingDetails(id), HttpStatus.OK);
+    }
+
+    @PatchMapping("/customer/{id}/cancel")
+    @Operation(summary = "Cancel the booking", description = "Cancel the booking")
+    public ResponseEntity<String> cancelBooking(@PathVariable("id") Integer id)
+    {
+        return new ResponseEntity<>(service.cancelBooking(id), HttpStatus.OK);
+    }
+
+    @PatchMapping("/customer/{id}/reschedule")
+    @Operation(summary = "Reschedule the booking", description = "Customer reschedule the booking")
+    public ResponseEntity<String> rescheduleBooking(@PathVariable("id") Integer id, @RequestBody @Valid BookingRescheduleDto dto)
+    {
+        return new ResponseEntity<>(service.rescheduleBooking(id,dto), HttpStatus.OK);
     }
 
 }

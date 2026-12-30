@@ -71,7 +71,10 @@ export const category = {
   remove: (id) => request(`/api/category/admin/${id}`, { method: 'DELETE' }),
 }
 
-/* REQUESTED → ACCEPTED → COMPLETED, then the customer pays. */
+/*
+ * REQUESTED → ACCEPTED → COMPLETED, then the customer pays.
+ * The business can reject a REQUESTED booking. The customer can cancel until it is COMPLETED.
+ */
 export const booking = {
   /* Customer */
   /** Answers with the booking reference as plain text. */
@@ -80,6 +83,9 @@ export const booking = {
   get: (id) => request(`/api/booking/customer/get/${id}`),
   /** The server sets the amount, status and time itself. */
   pay: (id) => request(`/api/booking/customer/pay/${id}`, { method: 'POST' }),
+  cancel: (id) => request(`/api/booking/customer/${id}/cancel`, { method: 'PATCH' }),
+  /** Only while REQUESTED. Takes `{ date, startTime }`; the server works out the end time. */
+  reschedule: (id, dto) => request(`/api/booking/customer/${id}/reschedule`, { method: 'PATCH', body: dto }),
 
   /* Business owner */
   /** `status` and `date` (yyyy-mm-dd) are optional filters. At most 50 per page. */
