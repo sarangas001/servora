@@ -7,6 +7,7 @@ import com.saranga.dto.businessDtos.BusinessStatusDto;
 import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
+import com.saranga.exception.ApiException;
 import com.saranga.exception.UserException;
 import com.saranga.mapper.PageResponseMapper;
 import com.saranga.mapper.UserMapper;
@@ -101,6 +102,11 @@ public class UserService implements IUserService {
 
         Integer id = UserUtils.getUser().getId();
         User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
+
+        if (!encoder.matches(dto.currentPassword(), user.getPassword()))
+        {
+            throw ApiException.badRequest("Current password is incorrect");
+        }
 
         user.setPassword(encoder.encode(dto.newPassword()));
         saveAndSignOutEverywhere(user);
