@@ -45,7 +45,7 @@ public class EmployeeController
     // <-------------> Employee <--------------->
     @GetMapping("/employee/get/{id}")
     @Operation(summary = "Get the what branch and business are working", description = "Get the what business are working")
-    public ResponseEntity<List<EmployeeFullDetailsDto>> getBusiness(@PathVariable("id")Integer id)
+    public ResponseEntity<List<EmployeeFullDetailsDto>> getBranchAndBusiness(@PathVariable("id")Integer id)
     {
         return new ResponseEntity<>(service.getBranchAndBusinessDetails(id), HttpStatus.OK);
     }

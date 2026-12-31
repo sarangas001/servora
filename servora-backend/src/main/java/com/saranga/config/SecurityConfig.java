@@ -65,6 +65,9 @@ public class SecurityConfig {
                                 .requestMatchers("/api/business/{id}/branch", "/api/business/{id}/{status}").hasAnyRole("BUSINESS", "ADMIN")
                                 .requestMatchers(HttpMethod.POST, "/api/employee/add").hasRole("BUSINESS")
 
+                                // BUSINESS, EMPLOYEE
+                                .requestMatchers("/api/employee/employee/**").hasAnyRole("BUSINESS", "EMPLOYEE")
+
 
                                 // CUSTOMER
                                 .requestMatchers("/api/booking/customer/**").hasRole("CUSTOMER")
@@ -73,8 +76,10 @@ public class SecurityConfig {
                                 .requestMatchers("/api/users/admin/**","/api/service/admin/**", "/api/category/admin/**").hasRole("ADMIN")
 
                                 // BUSINESS
-                                .requestMatchers("/api/business/own/**", "/api/business/update/**", "/api/booking/business/{id}").hasRole("BUSINESS")
+                                .requestMatchers("/api/business/own/**", "/api/business/update/**", "/api/booking/business/{id}", "/api/users/names", "/api/employee/get/**").hasRole("BUSINESS")
 
+                                // ANY USERS SIGNED IN
+                                .requestMatchers(HttpMethod.GET, "/api/branch/{id}").authenticated()
 
 
                                 .anyRequest().authenticated()

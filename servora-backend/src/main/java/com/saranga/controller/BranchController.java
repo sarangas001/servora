@@ -21,17 +21,18 @@ public class BranchController {
         this.service = service;
     }
 
-    // <-------------> ADMIN <----------------->
+    // <-------------> ANY SIGNED-IN USER <----------------->
 
     @GetMapping("/{id}")
-    @Operation(summary = "Only Admin can get All the branches", description = "Only Admin can get All the branches")
+    @Operation(summary = "Get branch details", description = "Any signed-in user can get the details of a branch")
     public ResponseEntity<BranchDto> getBranchDetails(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getBranchDetails(id), HttpStatus.OK);
     }
 
+    // <-------------> PUBLIC <----------------->
     @GetMapping("/{id}/services")
-    @Operation(summary = "Only Admin can get Services by Branch", description = "Only Admin can get Services by Branch")
+    @Operation(summary = "Get services by branch", description = "Anyone can get the services of a branch")
     public ResponseEntity<BranchServiceListDto> getAllServicesAgainstBranch(@PathVariable("id") Integer id)
     {
         return new ResponseEntity<>(service.getAllServicesByBranchId(id), HttpStatus.OK);

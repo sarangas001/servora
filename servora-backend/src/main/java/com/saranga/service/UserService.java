@@ -7,6 +7,7 @@ import com.saranga.dto.businessDtos.BusinessStatusDto;
 import com.saranga.dto.usersDto.*;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
+import com.saranga.enums.UserRole;
 import com.saranga.exception.ApiException;
 import com.saranga.exception.UserException;
 import com.saranga.mapper.PageResponseMapper;
@@ -169,6 +170,13 @@ public class UserService implements IUserService {
     @Override
     @Transactional
     public String inActiveTheUser(Integer id) {
+        User current = UserUtils.getUser();
+
+        if (!current.getId().equals(id) && current.getUserRole() != UserRole.ADMIN)
+        {
+            throw UserException.userNotFound("User not found : " + id);
+        }
+
         User user = repo.findById(id).orElseThrow(() -> UserException.userNotFound("User not found : " + id));
 
         List<BusinessStatusDto> list = businessRepo.findAllByUser(user);
