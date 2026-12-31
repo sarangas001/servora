@@ -22,6 +22,7 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 import java.nio.file.AccessDeniedException;
+import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
 
 @RestControllerAdvice
@@ -67,6 +68,13 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleBadJson(HttpMessageNotReadableException ex) {
         return build(HttpStatus.BAD_REQUEST, "The request body is missing or isn't valid JSON.");
+    }
+
+    /** Safety net: services should throw ApiException.notFound(...) themselves. */
+    @ExceptionHandler(NoSuchElementException.class)
+    public ResponseEntity<ApiError> handleNoSuchElement(NoSuchElementException ex) {
+        log.warn("Unchecked Optional.get() or similar", ex);
+        return build(HttpStatus.NOT_FOUND, "The requested item was not found.");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

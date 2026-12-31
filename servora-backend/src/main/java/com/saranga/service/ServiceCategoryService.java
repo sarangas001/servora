@@ -1,12 +1,12 @@
 package com.saranga.service;
 
 import com.saranga.entity.ServiceCategory;
+import com.saranga.exception.ApiException;
 import com.saranga.repo.IServiceCategoryRepo;
 import com.saranga.service.impl.IServiceCategoryService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class ServiceCategoryService implements IServiceCategoryService {
@@ -25,8 +25,8 @@ public class ServiceCategoryService implements IServiceCategoryService {
 
     @Override
     public ServiceCategory getCategory(Integer id) {
-        Optional<ServiceCategory> optional = repo.findById(id);
-        return optional.get();
+        return repo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Category not found"));
     }
 
     @Override
@@ -41,10 +41,8 @@ public class ServiceCategoryService implements IServiceCategoryService {
 
     @Override
     public String deleteCategory(Integer id) {
-
-        Optional<ServiceCategory> optional = repo.findById(id);
-
-        ServiceCategory serviceCategory = optional.get();
+        ServiceCategory serviceCategory= repo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Category not found"));
 
         repo.deleteById(id);
 
