@@ -31,6 +31,14 @@ public interface IEmployeeRepo extends JpaRepository<Employee, Integer> {
             "FROM Employee e JOIN e.branchList br JOIN br.business b WHERE e.id =:id")
     List<EmployeeFullDetailsDto> fetchAllById(@Param("id") Integer id);
 
+    boolean existsByIdAndUser_Id(Integer id, Integer userId);
+
+    @Query(value = "SELECT new com.saranga.dto.employeeDto.EmployeeFullDetailsDto( " +
+            "br.id, br.name, br.address, b.id, b.name, b.description ) " +
+            "FROM Employee e JOIN e.branchList br JOIN br.business b " +
+            "WHERE e.id = :id AND b.user.id = :ownerId")
+    List<EmployeeFullDetailsDto> fetchAllByIdAndOwnerId(@Param("id") Integer id, @Param("ownerId") Integer ownerId);
+
     @Query(value = "SELECT new com.saranga.dto.employeeDto.EmployeeResponseDto( " +
             "e.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData )" +
             " FROM Employee e JOIN e.user u JOIN e.branchList br WHERE br.id =:branchId")

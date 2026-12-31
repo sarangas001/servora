@@ -75,13 +75,30 @@ public class EmployeeService implements IEmployeeService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<EmployeeFullDetailsDto> getBranchAndBusinessDetails(Integer id) {
-        return repo.fetchAllById(id);
+        Integer userId = UserUtils.getUser().getId();
+
+        // Employee reading their own record
+        if (repo.existsByIdAndUser_Id(id, userId))
+            return repo.fetchAllById(id);
+
+        // Business owner: only sees this employee's work in their own branches
+        List<EmployeeFullDetailsDto> details = repo.fetchAllByIdAndOwnerId(id, userId);
+
+        if (details.isEmpty())
+            throw ApiException.notFound("Employee not found : " + id);
+
+        return details;
     }
 
     @Override
     @Transactional(readOnly = true)
     public PageResponseDto<EmployeeResponseDto> getAllEmployees(Integer branchId, Integer pageNo, Integer pgSize) {
+
+        if (!branchRepo.existsByIdAndBusiness_User_Id(branchId, UserUtils.getUser().getId()))
+            throw ApiException.notFound("Branch not found : " + branchId);
+
         PageRequest pageable = PageRequest.of(pageNo, pgSize);
         Page<EmployeeResponseDto> page = repo.fetchAllByBranchId(branchId, pageable);
         return responseMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
