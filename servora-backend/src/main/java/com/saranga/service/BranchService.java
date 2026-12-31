@@ -70,7 +70,7 @@ public class BranchService implements IBranchService {
         }
 
         Business business = businessRepo.findById(id).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
-        PageRequest pageable = PageRequest.of(pageNo, size);
+        PageRequest pageable = PageRequest.of(pageNo, size, Sort.by("id"));
         Page<Branch> branchPage = repo.findByBusiness(business, pageable);
         List<BranchDto> list = branchPage.getContent()
                 .stream()

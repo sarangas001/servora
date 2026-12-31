@@ -17,6 +17,7 @@ import com.saranga.repo.IUserRepo;
 import com.saranga.service.impl.IEmployeeService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -94,12 +95,12 @@ public class EmployeeService implements IEmployeeService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponseDto<EmployeeResponseDto> getAllEmployees(Integer branchId, Integer pageNo, Integer pgSize) {
+    public PageResponseDto<EmployeeResponseDto> getAllEmployees(Integer branchId, Integer pageNo, Integer size) {
 
         if (!branchRepo.existsByIdAndBusiness_User_Id(branchId, UserUtils.getUser().getId()))
             throw ApiException.notFound("Branch not found : " + branchId);
 
-        PageRequest pageable = PageRequest.of(pageNo, pgSize);
+        PageRequest pageable = PageRequest.of(pageNo, size, Sort.by("id"));
         Page<EmployeeResponseDto> page = repo.fetchAllByBranchId(branchId, pageable);
         return responseMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }

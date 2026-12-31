@@ -7,6 +7,8 @@ import com.saranga.service.impl.IBranchService;
 import com.saranga.service.impl.IBusinessService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -26,7 +28,7 @@ public class BusinessController {
     // <------------> EVERYONE <--------->
     @GetMapping("/all")
     @Operation(summary = "anyone can get all business details", description = "frontend can see the all the business details")
-    public ResponseEntity<PageResponseDto<BusinessDetailsDto>> getActiveAllBusiness(@RequestParam("pageNo") Integer pageNo, @RequestParam Integer size)
+    public ResponseEntity<PageResponseDto<BusinessDetailsDto>> getActiveAllBusiness(@RequestParam(name = "pageNo", defaultValue = "0") @Min(0) Integer pageNo, @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(50) Integer size)
     {
         return new ResponseEntity<>(service.getActiveAllBusiness(pageNo, size) , HttpStatus.OK);
     }
@@ -97,7 +99,10 @@ public class BusinessController {
 
     @GetMapping("/{id}/branch")
     @Operation(summary = "Only Businessman and admin can get All the branches", description = "Only Businessman can get All the branches")
-    public ResponseEntity<PageResponseDto<BranchDto>> getAllBranch(@PathVariable("id") Integer id, @RequestParam("pageNo")Integer pageNo, @RequestParam("size") Integer size)
+    public ResponseEntity<PageResponseDto<BranchDto>> getAllBranch(
+            @PathVariable("id") Integer id,
+            @RequestParam(name = "pageNo", defaultValue = "0") @Min(0) Integer pageNo,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(50) Integer size)
     {
         return new ResponseEntity<>(branchService.getAllBranches(id, pageNo, size), HttpStatus.OK);
     }

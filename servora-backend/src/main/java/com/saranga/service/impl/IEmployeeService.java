@@ -11,5 +11,5 @@ import java.util.List;
 public interface IEmployeeService {
     EmployeeDto addEmployeeToBranch(@Valid EmployeeDto employeeDto);
     List<EmployeeFullDetailsDto> getBranchAndBusinessDetails(Integer id);
-    PageResponseDto<EmployeeResponseDto> getAllEmployees(Integer branchId, Integer pageNo, Integer pgSize);
+    PageResponseDto<EmployeeResponseDto> getAllEmployees(Integer branchId, Integer pageNo, Integer size);
 }

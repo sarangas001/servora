@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CalendarClock, Check, CheckCheck, GitBranch, X } from 'lucide-react'
 import * as api from '../api'
 import { errorMessage } from '../api/client'
+import { allBranches } from '../api/discovery'
 import { BOOKING_STATUS, bookingStatus, isCalledOff } from '../lib/bookings'
 import { money, toDate } from '../lib/format'
 import { useAsync } from '../lib/useAsync'
@@ -71,8 +72,8 @@ export default function BranchBookings({ businessId }) {
   const [pending, setPending] = useState(null)
   const [confirming, setConfirming] = useState(null)
 
-  const branches = useAsync(() => api.business.branches(businessId, { size: 100 }), [businessId])
-  const list = branches.data?.content ?? []
+  const branches = useAsync(() => allBranches(businessId), [businessId])
+  const list = branches.data ?? []
   const branchId = picked ?? list[0]?.id
 
   const res = useAsync(

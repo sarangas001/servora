@@ -19,10 +19,10 @@ import com.saranga.mapper.BusinessMapper;
 import com.saranga.mapper.PageResponseMapper;
 import com.saranga.repo.IBranchRepo;
 import com.saranga.repo.IBusinessRepo;
-import com.saranga.repo.IServiceRepo;
 import com.saranga.service.impl.IBusinessService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -52,7 +52,7 @@ public class BusinessService implements IBusinessService {
 
     @Override
     public PageResponseDto<BusinessDetailsDto> getActiveAllBusiness(Integer pageNo, Integer size) {
-        PageRequest pageable = PageRequest.of(pageNo, size);
+        PageRequest pageable = PageRequest.of(pageNo, size, Sort.by("id"));
         Page<BusinessDetailsDto> page = repo.findByStatus(Status.ACTIVE, pageable);
         return responseMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }

@@ -7,6 +7,8 @@ import com.saranga.dto.employeeDto.EmployeeResponseDto;
 import com.saranga.service.impl.IEmployeeService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -37,9 +39,12 @@ public class EmployeeController
     // <--------------> BUSINESS <-------------->
     @GetMapping("/get/{branchId}")
     @Operation(summary = "Get the Branch employees", description = "After adding , then Get all the employees from branch")
-    public ResponseEntity<PageResponseDto<EmployeeResponseDto>> getEmployeeToBusiness(@PathVariable("branchId")Integer branchId, @RequestParam("pageNo") Integer pageNo, @RequestParam("pageSize")Integer pageSize)
+    public ResponseEntity<PageResponseDto<EmployeeResponseDto>> getEmployeeToBusiness(
+            @PathVariable("branchId")Integer branchId,
+            @RequestParam(name = "pageNo", defaultValue = "0") @Min(0) Integer pageNo,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(50) Integer size)
     {
-        return new ResponseEntity<>(service.getAllEmployees(branchId, pageNo, pageSize), HttpStatus.OK);
+        return new ResponseEntity<>(service.getAllEmployees(branchId, pageNo, size), HttpStatus.OK);
     }
 
     // <-------------> Employee <--------------->

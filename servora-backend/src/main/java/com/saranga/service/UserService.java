@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -204,7 +205,7 @@ public class UserService implements IUserService {
 
     @Override
     public PageResponseDto<SimpleUserDetailsDto> getUsersByNames(String name, Integer pageNo, Integer size) {
-        PageRequest pageable = PageRequest.of(pageNo, size);
+        PageRequest pageable = PageRequest.of(pageNo, size, Sort.by("id"));
         Page<SimpleUserDetailsDto> page = repo.findByName(name, pageable);
         return pageResponseMapper.toPageResponse(page.getContent(), (int) page.getTotalElements(), page.getTotalPages());
     }

@@ -8,6 +8,8 @@ import com.saranga.service.impl.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -60,7 +62,10 @@ public class UserController
     // <-------------> BUSINESS <----------->
     @GetMapping("/names")
     @Operation(summary = "get all the users", description = "Get users by their name to added to business as a branch")
-    public ResponseEntity<PageResponseDto<SimpleUserDetailsDto>> getUsersByNames(@RequestParam("name") String name ,@RequestParam("pageNo") Integer pageNo, @RequestParam("size") Integer size)
+    public ResponseEntity<PageResponseDto<SimpleUserDetailsDto>> getUsersByNames(
+            @RequestParam("name") String name ,
+            @RequestParam(name = "pageNo", defaultValue = "0") @Min(0)  Integer pageNo,
+            @RequestParam(name = "size", defaultValue = "10") @Min(1) @Max(50)Integer size)
     {
         return new ResponseEntity<>(service.getUsersByNames(name, pageNo, size), HttpStatus.OK);
     }

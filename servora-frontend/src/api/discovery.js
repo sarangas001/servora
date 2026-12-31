@@ -73,10 +73,24 @@ export function menuOf(branches) {
   return [...byId.values()]
 }
 
+/** Every branch of one of the owner's businesses. The server allows at most 50 per page. */
+export async function allBranches(businessId) {
+  const all = []
+  let pageNo = 0
+  let totalPages = 1
+  while (pageNo < totalPages) {
+    const page = await api.business.branches(businessId, { pageNo, size: 50 })
+    all.push(...(page?.content ?? []))
+    totalPages = page?.totalPages ?? 0
+    pageNo++
+  }
+  return all
+}
+
 /** The menu across an owner's branches. Works while the business is paused too. */
 export async function ownMenu(businessId) {
-  const page = await api.business.branches(businessId, { size: 100 })
-  const lists = await Promise.all((page?.content ?? []).map((b) => api.branch.services(b.id)))
+  const branches = await allBranches(businessId)
+  const lists = await Promise.all(branches.map((b) => api.branch.services(b.id)))
   return menuOf(lists.map((l) => ({ services: l?.serviceResponse ?? [] })))
 }
 

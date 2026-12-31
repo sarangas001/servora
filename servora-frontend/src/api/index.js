@@ -28,8 +28,8 @@ export const users = {
 }
 
 export const business = {
-  /* Public: active businesses only */
-  all: ({ pageNo = 0, size = 100 } = {}) => request('/api/business/all', { params: { pageNo, size }, auth: false }),
+  /* Public: active businesses only. At most 50 per page. */
+  all: ({ pageNo = 0, size = 50 } = {}) => request('/api/business/all', { params: { pageNo, size }, auth: false }),
   /** One active business with its branches and their services. */
   get: (id) => request(`/api/business/get/${id}`, { auth: false }),
 
