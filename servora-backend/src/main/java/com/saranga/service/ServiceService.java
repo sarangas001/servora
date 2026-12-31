@@ -5,6 +5,7 @@ import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.BService;
 import com.saranga.entity.ServiceCategory;
 import com.saranga.enums.Status;
+import com.saranga.exception.ApiException;
 import com.saranga.exception.ServiceException;
 import com.saranga.mapper.ServiceMapper;
 import com.saranga.repo.IServiceCategoryRepo;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 
 @Service
@@ -34,9 +34,7 @@ public class ServiceService implements IServiceService {
 
     @Override
     public ServiceResponseDto createService(ServiceDto serviceDto) {
-
-        Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
-        ServiceCategory serviceCategory = optional.get();
+        ServiceCategory serviceCategory = findCategory(serviceDto.serviceCategoryId());
         BService service = mapper.toService(serviceDto,serviceCategory);
         BService bService = repo.save(service);
 
@@ -53,17 +51,16 @@ public class ServiceService implements IServiceService {
     @Override
     @Transactional(readOnly = true)
     public ServiceResponseDto getService(Integer id) {
-        Optional<BService> optional = repo.findById(id);
-        return mapper.toServiceResponseDto(optional.get());
+        return mapper.toServiceResponseDto(findService(id));
     }
 
     @Override
     @Transactional
     public ServiceResponseDto updateStatus(Integer id, String status) {
-        BService bService = repo.findById(id).get();
+        BService bService = findService(id);
         bService.setStatus(status.equalsIgnoreCase("active") ? Status.ACTIVE : Status.INACTIVE);
-        BService bService1 = repo.save(bService);
-        return mapper.toServiceResponseDto(bService1);
+
+        return mapper.toServiceResponseDto(repo.save(bService));
     }
 
     @Override
@@ -75,15 +72,12 @@ public class ServiceService implements IServiceService {
     @Override
     @Transactional
     public ServiceResponseDto updateService(Integer id, ServiceDto serviceDto) {
-        BService bService = repo.findById(id).get();
+        BService bService = findService(id);
 
-        Optional<ServiceCategory> optional = serviceCategoryRepo.findById(serviceDto.serviceCategoryId());
-        ServiceCategory serviceCategory = optional.get();
+        ServiceCategory serviceCategory = findCategory(serviceDto.serviceCategoryId());
 
         BService service = mapper.toService(bService, serviceDto, serviceCategory);
-
-        BService saved = repo.save(service);
-        return mapper.toServiceResponseDto(saved);
+        return mapper.toServiceResponseDto(repo.save(service));
     }
 
     @Override
@@ -91,4 +85,15 @@ public class ServiceService implements IServiceService {
     public List<ServiceResponseDto> getAllActiveService() {
         return repo.findAllByStatus(Status.ACTIVE).stream().map(mapper::toServiceResponseDto).toList();
     }
+
+    private BService findService(Integer id) {
+        return repo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Service not found"));
+    }
+
+    private ServiceCategory findCategory(Integer id) {
+        return serviceCategoryRepo.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Category not found"));
+    }
+
 }

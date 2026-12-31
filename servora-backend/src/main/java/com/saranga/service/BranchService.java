@@ -81,7 +81,7 @@ public class BranchService implements IBranchService {
     @Override
     @Transactional(readOnly = true)
     public BranchDto getBranchDetails(Integer id) {
-        Branch branch = repo.findById(id).get();
+        Branch branch = repo.findById(id).orElseThrow(() -> ApiException.notFound("Branch not found"));
         return mapper.toBranchDto(branch);
     }
 
@@ -106,7 +106,7 @@ public class BranchService implements IBranchService {
     @Override
     @Transactional(readOnly = true)
     public BranchServiceListDto getAllServicesByBranchId(Integer id) {
-        Branch branch = repo.findById(id).get();
+        Branch branch = repo.findById(id).orElseThrow(() -> ApiException.notFound("Branch not found"));
         List<BService> serviceList = branch.getServiceList();
         List<ServiceResponseDto> list = serviceList.stream().map(serviceMapper::toServiceResponseDto).toList();
         return mapper.toBranchServiceListDto(branch, list);
