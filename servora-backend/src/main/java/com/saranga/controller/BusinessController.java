@@ -60,7 +60,7 @@ public class BusinessController {
 
     @GetMapping("/own/all")
     @Operation(summary = "Only Businessman can get own all business", description = "frontend can see own all business")
-    public ResponseEntity<List<BusinessDto>> getAllOwnBusiness()
+    public ResponseEntity<List<OwnBusinessDto>> getAllOwnBusiness()
     {
         return new ResponseEntity<>(service.getAllOwnBusinessDetails() , HttpStatus.OK);
     }

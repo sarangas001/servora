@@ -77,7 +77,7 @@ export default function BranchBookings({ businessId }) {
   const branchId = picked ?? list[0]?.id
 
   const res = useAsync(
-    () => (branchId ? api.booking.forBranch(branchId, { status, date, pgNo: page }) : Promise.resolve(undefined)),
+    () => (branchId ? api.booking.forBranch(branchId, { status, date, pageNo: page }) : Promise.resolve(undefined)),
     [branchId, status, date, page],
   )
   const bookings = res.data?.content ?? []
