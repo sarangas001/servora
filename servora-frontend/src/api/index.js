@@ -35,7 +35,7 @@ export const business = {
 
   /* Owner */
   mine: () => request('/api/business/own/all'),
-  /** Answers 404 while the business is paused; `ownBusiness` in discovery.js handles that. */
+  /** One of the owner's businesses, active or paused. */
   getOwn: (id) => request(`/api/business/own/${id}`),
   create: (dto) => request('/api/business/own/add', { method: 'POST', body: dto }),
   /** Answers with a message, not the updated business. */
@@ -89,7 +89,7 @@ export const booking = {
 
   /* Business owner */
   /** `status` and `date` (yyyy-mm-dd) are optional filters. At most 50 per page. */
-  forBranch: (branchId, { status, date, pgNo = 0, size = 10 } = {}) =>
-    request(`/api/booking/business/${branchId}`, { params: { status, date, pgNo, size } }),
+  forBranch: (branchId, { status, date, pageNo = 0, size = 10 } = {}) =>
+    request(`/api/booking/business/${branchId}`, { params: { status, date, pageNo, size } }),
   setStatus: (id, status) => request(`/api/booking/business/${id}`, { method: 'PATCH', params: { status } }),
 }

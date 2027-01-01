@@ -26,7 +26,7 @@ public interface IBranchRepo extends JpaRepository<Branch, Integer> {
     @Query(
             value = "SELECT new com.saranga.dto.branchDto.FlatBranchServiceDto( " +
                     "b.id, b.name, s.id, s.name, s.description, s.price, " +
-                    "s.duration, s.status, c.id, c.name) FROM Branch b JOIN b.serviceList s JOIN s.serviceCategory c WHERE b.business.id =:id"
+                    "s.duration, s.status, c.id, c.name) FROM Branch b LEFT JOIN b.serviceList s LEFT JOIN s.serviceCategory c WHERE b.business.id =:id"
     )
     List<FlatBranchServiceDto> findFlatServicesByBusiness(Integer id);
 

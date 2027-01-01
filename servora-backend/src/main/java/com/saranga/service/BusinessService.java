@@ -8,6 +8,7 @@ import com.saranga.dto.branchDto.FlatBranchServiceDto;
 import com.saranga.dto.businessDtos.BusinessDetailsDto;
 import com.saranga.dto.businessDtos.BusinessDto;
 import com.saranga.dto.businessDtos.BusinessFullDetailsDto;
+import com.saranga.dto.businessDtos.OwnBusinessDto;
 import com.saranga.dto.serviceDto.ServiceResponseDto;
 import com.saranga.entity.Branch;
 import com.saranga.entity.Business;
@@ -80,7 +81,7 @@ public class BusinessService implements IBusinessService {
     }
 
     @Override
-    public List<BusinessDto> getAllOwnBusinessDetails() {
+    public List<OwnBusinessDto> getAllOwnBusinessDetails() {
         Integer userId = UserUtils.getUser().getId();
         return repo.findAllByUser_Id(userId);
     }
@@ -90,7 +91,7 @@ public class BusinessService implements IBusinessService {
 
         utils.findOwner(id);
 
-        BusinessFullDetailsDto dto = repo.fetchActiveFullDetailsBusiness(id, Status.ACTIVE).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
+        BusinessFullDetailsDto dto = repo.fetchOwnFullDetailsBusiness(id, UserUtils.getUser().getId()).orElseThrow(() -> BusinessException.notFoundException("Business not found : " + id));
 
         // Query 2: Fetch flat rows for branches + services + categories
         List<FlatBranchServiceDto> flatRows = branchRepo.findFlatServicesByBusiness(id);

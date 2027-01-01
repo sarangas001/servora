@@ -94,34 +94,13 @@ export async function ownMenu(businessId) {
   return menuOf(lists.map((l) => ({ services: l?.serviceResponse ?? [] })))
 }
 
-/**
- * One of the owner's businesses, with a status.
- * The detail endpoint only finds active businesses, so a 404 for one that is in the owner's list means it's paused.
- */
+/** One of the owner's businesses, active or paused. */
 export async function ownBusiness(id) {
-  try {
-    return { ...(await api.business.getOwn(id)), status: 'ACTIVE' }
-  } catch (err) {
-    if (err?.status !== 404) throw err
-    const paused = ((await api.business.mine()) ?? []).find((b) => Number(b.id) === Number(id))
-    if (!paused) throw err
-    return { ...paused, status: 'INACTIVE' }
-  }
+  return api.business.getOwn(id)
 }
 
 /** All of the owner's businesses with their status, newest first. */
 export async function ownBusinesses() {
   const list = (await api.business.mine()) ?? []
-  const full = await Promise.all(
-    list.map((b) =>
-      api.business.getOwn(b.id).then(
-        () => ({ ...b, status: 'ACTIVE' }),
-        (err) => {
-          if (err?.status !== 404) throw err
-          return { ...b, status: 'INACTIVE' }
-        },
-      ),
-    ),
-  )
-  return full.sort((a, b) => b.id - a.id)
+  return [...list].sort((a, b) => b.id - a.id)
 }

@@ -13,7 +13,7 @@ public interface IBookingService {
     List<BookingNormalDto> getCustomerOwnBookings();
     BookingResponseDto getOwnBookingDetails(Integer id);
     String changeStatusBooking(Integer id, BookingStatus status);
-    PageResponseDto<BookingNormalDto> getBusinessAllBookings(Integer branchId, String status, LocalDate date, Integer pgNo, Integer size);
+    PageResponseDto<BookingNormalDto> getBusinessAllBookings(Integer branchId, String status, LocalDate date, Integer pageNo, Integer size);
     String cancelBooking(Integer id);
     String rescheduleBooking(Integer id, BookingRescheduleDto dto);
 }

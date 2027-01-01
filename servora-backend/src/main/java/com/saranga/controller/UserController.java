@@ -1,9 +1,7 @@
 package com.saranga.controller;
 
 import com.saranga.dto.PageResponseDto;
-import com.saranga.dto.bookingDtos.BookingResponseDto;
 import com.saranga.dto.usersDto.*;
-import com.saranga.service.impl.IBookingService;
 import com.saranga.service.impl.IUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -22,11 +20,10 @@ public class UserController
 {
 
     private final IUserService service;
-    private final IBookingService bookingService;
 
-    public UserController(IUserService service, IBookingService bookingService) {
+    public UserController(IUserService service)
+    {
         this.service = service;
-        this.bookingService = bookingService;
     }
 
     // <-------------> PUBLICLY <------------->

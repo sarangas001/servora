@@ -2,6 +2,7 @@ package com.saranga.dto.businessDtos;
 
 import com.saranga.dto.branchDto.BranchServiceListDto;
 import com.saranga.dto.usersDto.SimpleUserDetailsDto;
+import com.saranga.enums.Status;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,6 +22,7 @@ public class BusinessFullDetailsDto
     private String email;
     private String address;
     private String phoneNumber;
+    private Status status;
     private SimpleUserDetailsDto user;
     private List<BranchServiceListDto> branchServiceList;
 
@@ -31,6 +33,7 @@ public class BusinessFullDetailsDto
              String email,
              String address,
              String phoneNumber,
+             Status status,
              Integer userId,
              String userName,
              String profileImageName,
@@ -43,6 +46,7 @@ public class BusinessFullDetailsDto
         this.email = email;
         this.address = address;
         this.phoneNumber = phoneNumber;
+        this.status = status;
         this.user = new SimpleUserDetailsDto(userId, userName, profileImageName, profileImageType, profileData);
     }
 }

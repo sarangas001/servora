@@ -54,11 +54,11 @@ public class BookingController {
             @PathVariable("branchId") Integer branchId,
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
-            @RequestParam(defaultValue = "0") @Min(0) Integer pgNo,
+            @RequestParam(defaultValue = "0") @Min(0) Integer pageNo,
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) Integer size
     )
     {
-        return new ResponseEntity<>(service.getBusinessAllBookings(branchId, status, date, pgNo, size), HttpStatus.OK);
+        return new ResponseEntity<>(service.getBusinessAllBookings(branchId, status, date, pageNo, size), HttpStatus.OK);
     }
 
     // <------------> Customer <------------->

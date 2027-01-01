@@ -93,12 +93,12 @@ public class BookingService implements IBookingService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponseDto<BookingNormalDto> getBusinessAllBookings(Integer branchId, String status, LocalDate date, Integer pgNo, Integer size) {
+    public PageResponseDto<BookingNormalDto> getBusinessAllBookings(Integer branchId, String status, LocalDate date, Integer pageNo, Integer size) {
         Integer ownerId = UserUtils.getUser().getId();
         if (!branchRepo.existsByIdAndBusiness_User_Id(branchId, ownerId))
             throw ApiException.notFound("Branch not found");
 
-        PageRequest pageable = PageRequest.of(pgNo, size, Sort.by("date", "startTime", "id").descending());
+        PageRequest pageable = PageRequest.of(pageNo, size, Sort.by("date", "startTime", "id").descending());
 
         Page<BookingNormalDto> page = repo.findAllByBranch(branchId, status, date, pageable);
 

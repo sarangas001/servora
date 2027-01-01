@@ -1,9 +1,6 @@
 package com.saranga.repo;
 
-import com.saranga.dto.businessDtos.BusinessDetailsDto;
-import com.saranga.dto.businessDtos.BusinessDto;
-import com.saranga.dto.businessDtos.BusinessFullDetailsDto;
-import com.saranga.dto.businessDtos.BusinessStatusDto;
+import com.saranga.dto.businessDtos.*;
 import com.saranga.entity.Business;
 import com.saranga.entity.User;
 import com.saranga.enums.Status;
@@ -26,12 +23,18 @@ public interface IBusinessRepo extends JpaRepository<Business, Integer> {
     Page<BusinessDetailsDto> findByStatus(Status status, PageRequest pageable);
 
     @Query(value = "SELECT new com.saranga.dto.businessDtos.BusinessFullDetailsDto(" +
-            " b.id, b.name, b.description, b.email, b.address, b.phoneNumber," +
+            " b.id, b.name, b.description, b.email, b.address, b.phoneNumber, b.status," +
             " u.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData )" +
             " FROM Business b JOIN b.user u WHERE b.id =:id AND b.status =:status")
     Optional<BusinessFullDetailsDto> fetchActiveFullDetailsBusiness(Integer id, Status status);
 
-    List<BusinessDto> findAllByUser_Id(Integer userId);
+    @Query(value = "SELECT new com.saranga.dto.businessDtos.BusinessFullDetailsDto(" +
+            " b.id, b.name, b.description, b.email, b.address, b.phoneNumber, b.status," +
+            " u.id, CONCAT(u.firstName, ' ', u.lastName), u.profileImageName, u.profileImageType, u.profileData )" +
+            " FROM Business b JOIN b.user u WHERE b.id =:id AND u.id =:ownerId")
+    Optional<BusinessFullDetailsDto> fetchOwnFullDetailsBusiness(Integer id, Integer ownerId);
+
+    List<OwnBusinessDto> findAllByUser_Id(Integer userId);
     List<BusinessStatusDto> findAllByUser(User user);
 
     @Modifying
@@ -52,4 +55,6 @@ public interface IBusinessRepo extends JpaRepository<Business, Integer> {
 
     @Query(value = "SELECT u.id FROM Business b JOIN b.user u WHERE b.id =:id")
     Optional<Integer> fetchBusinessOwner(Integer id);
+
+
 }
